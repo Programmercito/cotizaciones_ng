@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { AppComponent, calculateDailyChange, computeCountUpStart, clampPositive, sampleChartData } from './app.component';
 import { CotizacionService } from './services/cotizacion.service';
@@ -69,6 +69,63 @@ describe('AppComponent', () => {
     ]);
     expect(app.statsUsdt().spread).toBeCloseTo(0.04);
   });
+
+  it('sets USD count-up starting values before switching to the USD tab', () => {
+    const app = TestBed.createComponent(AppComponent).componentInstance;
+    app.allCotizaciones.set([
+      { moneda: 'usd oficial', cotizacion: 6.96, purchase: 6.86, datetime: '2026-10-30', exchange: 'BCB' },
+      { moneda: 'USDT', cotizacion: 7.1, purchase: 7, datetime: '2026-10-30 23:00:00', exchange: 'binancep2p' },
+    ]);
+
+    app.setTab('usd');
+
+    expect(app.animOfiBuy()).toBeGreaterThan(0);
+    expect(app.animOfiSell()).toBeGreaterThan(0);
+    expect(app.animUsdtBuy()).toBeGreaterThan(0);
+    expect(app.animUsdtSell()).toBeGreaterThan(0);
+  });
+
+  it('sets reference-currency count-up values before switching to the metals tab', () => {
+    const app = TestBed.createComponent(AppComponent).componentInstance;
+    app.allCotizaciones.set([
+      { moneda: 'oro', cotizacion: 4155.71, purchase: 4155.71, datetime: '2026-10-30', exchange: 'BCB' },
+      { moneda: 'plata', cotizacion: 64.9028, purchase: 64.9028, datetime: '2026-10-30', exchange: 'BCB' },
+      { moneda: 'eur', cotizacion: 7.87257, purchase: 7.87257, datetime: '2026-10-30', exchange: 'BCB' },
+      { moneda: 'ufv', cotizacion: 3.28624, purchase: 3.28624, datetime: '2026-10-30', exchange: 'BCB' },
+    ]);
+
+    app.setTab('metales');
+
+    expect(app.animOroSell()).toBeGreaterThan(0);
+    expect(app.animPlataSell()).toBeGreaterThan(0);
+    expect(app.animEuroSell()).toBeGreaterThan(0);
+    expect(app.animUfvSell()).toBeGreaterThan(0);
+  });
+
+  it('starts the USD count-up only after rebuilding its charts', fakeAsync(() => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    fixture.detectChanges();
+    tick(150);
+
+    app.allCotizaciones.set([
+      { moneda: 'usd oficial', cotizacion: 6.96, purchase: 6.86, datetime: '2026-10-30', exchange: 'BCB' },
+      { moneda: 'USDT', cotizacion: 7.1, purchase: 7, datetime: '2026-10-30 23:00:00', exchange: 'binancep2p' },
+    ]);
+    const order: string[] = [];
+    spyOn(app as any, 'buildCurrencyChart').and.callFake(() => order.push('chart'));
+    spyOn(app as any, 'runAnimations').and.callFake(() => order.push('animation'));
+
+    app.setTab('usd');
+    expect(app.animOfiSell()).toBeGreaterThan(0);
+    expect(order).toEqual([]);
+
+    fixture.detectChanges();
+    tick(150);
+
+    expect(order).toEqual(['chart', 'chart', 'animation']);
+    fixture.destroy();
+  }));
 
   it('keeps information links available while loading and after an error', () => {
     const fixture = TestBed.createComponent(AppComponent);
