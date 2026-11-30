@@ -316,7 +316,7 @@ export class AppComponent implements OnDestroy, AfterViewInit {
         // Chart.js work is synchronous; begin the count-up only after it releases the main thread.
         this.runAnimations(tab);
       }
-    }, 150);
+    }, 0);
   }
 
   ngAfterViewInit(): void {
@@ -747,7 +747,7 @@ export class AppComponent implements OnDestroy, AfterViewInit {
         responsive: true,
         maintainAspectRatio: false,
         devicePixelRatio: this.isTouchDevice ? Math.min(window.devicePixelRatio || 1, 2) : window.devicePixelRatio,
-        animation: { duration: 1000, easing: 'easeInOutQuart' },
+        animation: false,
         plugins: {
           legend: {
             display: true,

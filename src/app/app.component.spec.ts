@@ -106,7 +106,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     fixture.detectChanges();
-    tick(150);
+    tick(0);
 
     app.allCotizaciones.set([
       { moneda: 'usd oficial', cotizacion: 6.96, purchase: 6.86, datetime: '2026-10-30', exchange: 'BCB' },
@@ -121,7 +121,7 @@ describe('AppComponent', () => {
     expect(order).toEqual([]);
 
     fixture.detectChanges();
-    tick(150);
+    tick(0);
 
     expect(order).toEqual(['chart', 'chart', 'animation']);
     fixture.destroy();
