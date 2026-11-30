@@ -1,7 +1,6 @@
 import {
   Component,
   OnDestroy,
-  AfterViewInit,
   HostListener,
   ElementRef,
   ViewChild,
@@ -116,34 +115,6 @@ export function calculateDailyChange(data: Cotizacion[], compareWithPreviousDayA
   };
 }
 
-export function sampleChartData(data: Cotizacion[], maxPoints: number): Cotizacion[] {
-  if (data.length <= maxPoints || maxPoints < 6) return data;
-
-  const bucketCount = Math.floor((maxPoints - 2) / 4);
-  const indices = new Set<number>([0, data.length - 1]);
-  const middleLength = data.length - 2;
-
-  for (let bucket = 0; bucket < bucketCount; bucket++) {
-    const start = 1 + Math.floor(bucket * middleLength / bucketCount);
-    const end = 1 + Math.floor((bucket + 1) * middleLength / bucketCount);
-    let minSell = start;
-    let maxSell = start;
-    let minBuy = start;
-    let maxBuy = start;
-
-    for (let i = start + 1; i < end; i++) {
-      if (data[i].cotizacion < data[minSell].cotizacion) minSell = i;
-      if (data[i].cotizacion > data[maxSell].cotizacion) maxSell = i;
-      if (data[i].purchase < data[minBuy].purchase) minBuy = i;
-      if (data[i].purchase > data[maxBuy].purchase) maxBuy = i;
-    }
-
-    indices.add(minSell).add(maxSell).add(minBuy).add(maxBuy);
-  }
-
-  return [...indices].sort((a, b) => a - b).map((index) => data[index]);
-}
-
 function isToday(date: Date): boolean {
   const today = new Date();
   return (
@@ -225,7 +196,7 @@ export const CURRENCIES: CurrencyConfig[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
 })
-export class AppComponent implements OnDestroy, AfterViewInit {
+export class AppComponent implements OnDestroy {
   @ViewChild('chartOficial') chartOficialCanvas?: ElementRef<HTMLCanvasElement>;
   @ViewChild('chartUsdt') chartUsdtCanvas?: ElementRef<HTMLCanvasElement>;
   @ViewChild('chartOro') chartOroCanvas?: ElementRef<HTMLCanvasElement>;
@@ -287,6 +258,11 @@ export class AppComponent implements OnDestroy, AfterViewInit {
 
   setTab(tab: 'todo' | 'usd' | 'metales' | 'calculadora') {
     const sameTab = this.activeTab() === tab;
+    this.animationRunId++;
+    this.animationStartedFor = null;
+    this.cancelAllCountUps();
+    this.destroyCharts();
+    this.chartsReady.set(false);
     this.prepareAnimations(tab);
     this.pendingAnimationTab = tab;
     this.activeTab.set(tab);
@@ -310,36 +286,45 @@ export class AppComponent implements OnDestroy, AfterViewInit {
     if (this.chartRebuildTimer !== undefined) window.clearTimeout(this.chartRebuildTimer);
     this.chartRebuildTimer = window.setTimeout(() => {
       this.chartRebuildTimer = undefined;
-      this.rebuildVisibleCharts(tab);
       if (this.pendingAnimationTab === tab) {
-        this.pendingAnimationTab = null;
-        // Chart.js work is synchronous; begin the count-up only after it releases the main thread.
-        this.runAnimations(tab);
+        if (this.animationStartedFor === tab) return;
+        this.animationStartedFor = tab;
+        const runId = this.animationRunId;
+        this.runAnimations(tab, () => {
+          if (runId !== this.animationRunId || this.pendingAnimationTab !== tab || this.activeTab() !== tab) return;
+          this.pendingAnimationTab = null;
+          this.animationStartedFor = null;
+          this.chartsReady.set(true);
+        });
+      } else if (this.chartsReady() && this.activeTab() === tab) {
+        this.rebuildVisibleCharts(tab);
       }
     }, 0);
   }
 
-  ngAfterViewInit(): void {
-    setTimeout(() => this.rebuildVisibleCharts(this.activeTab()), 0);
-  }
-
-  private runAnimations(tab: 'todo' | 'usd' | 'metales' | 'calculadora'): void {
+  private runAnimations(tab: 'todo' | 'usd' | 'metales' | 'calculadora', onComplete: () => void = () => {}): void {
+    const animations: Array<{ target: number; signal: ReturnType<typeof signal<number>> }> = [];
     if (tab === 'usd' || tab === 'todo') {
       const ofi  = this.latestOficial();
       const usdt = this.latestUsdt();
-      if (ofi)  { this.triggerCountUp(ofi.purchase,  this.animOfiBuy,  1000); this.triggerCountUp(ofi.cotizacion,  this.animOfiSell,  1000); }
-      if (usdt) { this.triggerCountUp(usdt.purchase, this.animUsdtBuy, 1000); this.triggerCountUp(usdt.cotizacion, this.animUsdtSell, 1000); }
+      if (ofi)  { animations.push({ target: ofi.purchase, signal: this.animOfiBuy }, { target: ofi.cotizacion, signal: this.animOfiSell }); }
+      if (usdt) { animations.push({ target: usdt.purchase, signal: this.animUsdtBuy }, { target: usdt.cotizacion, signal: this.animUsdtSell }); }
     }
     if (tab === 'metales' || tab === 'todo') {
       const oro   = this.latestOro();
       const plata = this.latestPlata();
       const euro  = this.latestEuro();
       const ufv   = this.latestUfv();
-      if (oro)   { this.triggerCountUp(oro.cotizacion,   this.animOroSell,   1000); }
-      if (plata) { this.triggerCountUp(plata.cotizacion, this.animPlataSell, 1000); }
-      if (euro)  { this.triggerCountUp(euro.cotizacion,  this.animEuroSell,  1000); }
-      if (ufv)   { this.triggerCountUp(ufv.cotizacion,   this.animUfvSell,   1000); }
+      if (oro)   { animations.push({ target: oro.cotizacion, signal: this.animOroSell }); }
+      if (plata) { animations.push({ target: plata.cotizacion, signal: this.animPlataSell }); }
+      if (euro)  { animations.push({ target: euro.cotizacion, signal: this.animEuroSell }); }
+      if (ufv)   { animations.push({ target: ufv.cotizacion, signal: this.animUfvSell }); }
     }
+
+    if (!animations.length) { onComplete(); return; }
+    let remaining = animations.length;
+    const finishOne = () => { if (--remaining === 0) onComplete(); };
+    animations.forEach(({ target, signal }) => this.triggerCountUp(target, signal, 1000, finishOne));
   }
 
   private prepareAnimations(tab: 'todo' | 'usd' | 'metales' | 'calculadora'): void {
@@ -376,6 +361,16 @@ export class AppComponent implements OnDestroy, AfterViewInit {
     const timers = this.countUpMap.get(sig);
     timers?.forEach((timer) => cancelAnimationFrame(timer));
     this.countUpMap.delete(sig);
+  }
+
+  private cancelAllCountUps(): void {
+    this.countUpMap.forEach((timers) => timers.forEach((timer) => cancelAnimationFrame(timer)));
+    this.countUpMap.clear();
+  }
+
+  private destroyCharts(): void {
+    Object.values(this.charts).forEach((chart) => chart?.destroy());
+    this.charts = { oficial: null, usdt: null, oro: null, plata: null, euro: null, ufv: null };
   }
 
   readonly oficialData = computed(() =>
@@ -427,7 +422,10 @@ export class AppComponent implements OnDestroy, AfterViewInit {
   private countUpTimers: number[] = [];
   private countUpMap = new Map<object, number[]>();
   private pendingAnimationTab: 'todo' | 'usd' | 'metales' | 'calculadora' | null = null;
+  private animationStartedFor: 'todo' | 'usd' | 'metales' | 'calculadora' | null = null;
+  private animationRunId = 0;
   private chartRebuildTimer?: number;
+  readonly chartsReady = signal(false);
 
   readonly cotizaciones = computed(() => this.allCotizaciones());
 
@@ -469,6 +467,10 @@ export class AppComponent implements OnDestroy, AfterViewInit {
           this.allCotizaciones.set(result.data);
           this.error.set(null);
           const tab = this.activeTab();
+          this.animationRunId++;
+          this.animationStartedFor = null;
+          this.cancelAllCountUps();
+          this.chartsReady.set(false);
           this.prepareAnimations(tab);
           this.pendingAnimationTab = tab;
           this.loading.set(false);
@@ -481,12 +483,13 @@ export class AppComponent implements OnDestroy, AfterViewInit {
       const isLoading = this.loading();
       const tab = this.activeTab();
       const _ = this.theme();
+      this.chartsReady();
       if (!isLoading) {
         this.scheduleChartRebuild(tab);
       }
     });
 
-    // Visible charts rebuild once per tab/data/theme change; pending count-ups start afterward.
+    // Theme changes update chart colors after the count-up gate permits chart rendering.
     effect(() => {
       const currentTheme = this.theme();
       localStorage.setItem('theme', currentTheme);
@@ -498,18 +501,19 @@ export class AppComponent implements OnDestroy, AfterViewInit {
     this.pollSub?.unsubscribe();
     if (this.chartRebuildTimer !== undefined) window.clearTimeout(this.chartRebuildTimer);
     this.countUpTimers.forEach((t) => cancelAnimationFrame(t));
-    this.countUpMap.forEach((timers) => timers.forEach((t) => cancelAnimationFrame(t)));
-    Object.values(this.charts).forEach((c) => c?.destroy());
+    this.cancelAllCountUps();
+    this.destroyCharts();
   }
 
   toggleTheme(): void {
     this.theme.set(this.theme() === 'dark' ? 'light' : 'dark');
   }
 
-  private triggerCountUp(target: number, sig: ReturnType<typeof signal<number>>, duration: number): void {
+  private triggerCountUp(target: number, sig: ReturnType<typeof signal<number>>, duration: number, onComplete: () => void = () => {}): void {
     if (!Number.isFinite(target) || target <= 0) {
       this.cancelCountUp(sig);
       sig.set(0);
+      onComplete();
       return;
     }
 
@@ -533,6 +537,8 @@ export class AppComponent implements OnDestroy, AfterViewInit {
         timers.push(requestAnimationFrame(animate));
       } else {
         sig.set(target);
+        this.countUpMap.delete(sig);
+        onComplete();
       }
     };
     timers.push(requestAnimationFrame(animate));
@@ -670,7 +676,7 @@ export class AppComponent implements OnDestroy, AfterViewInit {
     if (!canvasRef) return;
     if (this.charts[key]) this.charts[key]!.destroy();
     if (!data.length) { this.charts[key] = null; return; }
-    const chartData = this.isTouchDevice ? sampleChartData(data, 402) : data;
+    const chartData = data;
 
     const isDark = this.theme() === 'dark';
     const canvas = canvasRef.nativeElement;

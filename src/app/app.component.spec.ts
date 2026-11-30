@@ -1,6 +1,6 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { AppComponent, calculateDailyChange, computeCountUpStart, clampPositive, sampleChartData } from './app.component';
+import { AppComponent, calculateDailyChange, computeCountUpStart, clampPositive } from './app.component';
 import { CotizacionService } from './services/cotizacion.service';
 
 const cotizacionServiceMock = {
@@ -102,7 +102,52 @@ describe('AppComponent', () => {
     expect(app.animUfvSell()).toBeGreaterThan(0);
   });
 
-  it('starts the USD count-up only after rebuilding its charts', fakeAsync(() => {
+  it('waits for the USD count-up before rendering charts and keeps all points', fakeAsync(() => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    (app as any).isTouchDevice = false;
+    app.allCotizaciones.set(Array.from({ length: 900 }, (_, index) => ({
+      moneda: 'USDT',
+      cotizacion: 10 + index / 100,
+      purchase: 9.9 + index / 100,
+      datetime: new Date(2026, 0, 1, 0, index).toISOString(),
+      exchange: 'binancep2p',
+    })));
+    app.loading.set(false);
+
+    const order: string[] = [];
+    let finishCountUp!: () => void;
+    spyOn(app as any, 'runAnimations').and.callFake((_tab: string, onComplete: () => void) => {
+      order.push('count-up-started');
+      finishCountUp = () => {
+        order.push('count-up-finished');
+        onComplete();
+      };
+    });
+    const buildChart = (app as any).buildCurrencyChart.bind(app);
+    spyOn(app as any, 'buildCurrencyChart').and.callFake((...args: unknown[]) => {
+      order.push('chart');
+      return buildChart(...args);
+    });
+    app.setTab('usd');
+
+    fixture.detectChanges();
+    tick(0);
+
+    expect(order).toEqual(['count-up-started']);
+    expect(fixture.nativeElement.querySelector('.chart-container')).toBeNull();
+
+    finishCountUp();
+    fixture.detectChanges();
+    tick(0);
+
+    expect(order).toEqual(['count-up-started', 'count-up-finished', 'chart', 'chart']);
+    const chart = (app as any).charts.usdt;
+    expect(chart.data.labels.length).toBe(900);
+    fixture.destroy();
+  }));
+
+  it('starts the USD count-up before rebuilding its charts', fakeAsync(() => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     fixture.detectChanges();
@@ -114,7 +159,11 @@ describe('AppComponent', () => {
     ]);
     const order: string[] = [];
     spyOn(app as any, 'buildCurrencyChart').and.callFake(() => order.push('chart'));
-    spyOn(app as any, 'runAnimations').and.callFake(() => order.push('animation'));
+    let finishCountUp!: () => void;
+    spyOn(app as any, 'runAnimations').and.callFake((_tab: string, onComplete: () => void) => {
+      order.push('animation');
+      finishCountUp = onComplete;
+    });
 
     app.setTab('usd');
     expect(app.animOfiSell()).toBeGreaterThan(0);
@@ -123,7 +172,11 @@ describe('AppComponent', () => {
     fixture.detectChanges();
     tick(0);
 
-    expect(order).toEqual(['chart', 'chart', 'animation']);
+    expect(order).toEqual(['animation']);
+    finishCountUp();
+    fixture.detectChanges();
+    tick(0);
+    expect(order).toEqual(['animation', 'chart', 'chart']);
     fixture.destroy();
   }));
 
@@ -139,34 +192,6 @@ describe('AppComponent', () => {
     app.error.set('Error al cargar las cotizaciones.');
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('a[href="/contact.html"]')).not.toBeNull();
-  });
-});
-
-describe('sampleChartData', () => {
-  const quote = (index: number) => ({
-    moneda: 'USDT', cotizacion: 10, purchase: 9, datetime: String(index), exchange: 'Binance',
-  });
-
-  it('keeps short datasets unchanged', () => {
-    const data = [quote(0), quote(1)];
-    expect(sampleChartData(data, 402)).toBe(data);
-  });
-
-  it('limits points and preserves endpoints and both series extremes in order', () => {
-    const data = Array.from({ length: 9000 }, (_, index) => quote(index));
-    data[501].cotizacion = 1;
-    data[502].cotizacion = 100;
-    data[503].purchase = 2;
-    data[504].purchase = 90;
-
-    const sampled = sampleChartData(data, 402);
-
-    expect(sampled.length).toBeLessThanOrEqual(402);
-    expect(sampled[0]).toBe(data[0]);
-    expect(sampled[sampled.length - 1]).toBe(data[data.length - 1]);
-    for (const index of [501, 502, 503, 504]) expect(sampled).toContain(data[index]);
-    expect(sampled.every((item, index) => index === 0 || Number(sampled[index - 1].datetime) < Number(item.datetime))).toBeTrue();
-    expect(data.length).toBe(9000);
   });
 });
 
