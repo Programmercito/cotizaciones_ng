@@ -2,14 +2,6 @@
   {
     "moneda": "USDT",
     "cotizacion": 12.48,
-    "purchase": 12.5,
-    "datetime": "2026-09-02 16:45:03",
-    "exchange": "binancep2p",
-    "moneda_dest": "BOB"
-  },
-  {
-    "moneda": "USDT",
-    "cotizacion": 12.48,
     "purchase": 12.52,
     "datetime": "2026-09-02 17:00:06",
     "exchange": "binancep2p",
@@ -73084,6 +73076,14 @@
     "cotizacion": 11.99,
     "purchase": 12.02,
     "datetime": "2026-12-01 16:45:05",
+    "exchange": "binancep2p",
+    "moneda_dest": "BOB"
+  },
+  {
+    "moneda": "USDT",
+    "cotizacion": 11.99,
+    "purchase": 12.02,
+    "datetime": "2026-12-01 17:00:08",
     "exchange": "binancep2p",
     "moneda_dest": "BOB"
   }
