@@ -1,13 +1,5 @@
 [
   {
-    "moneda": "USDT",
-    "cotizacion": 12.12,
-    "purchase": 12.16,
-    "datetime": "2026-09-09 23:45:07",
-    "exchange": "binancep2p",
-    "moneda_dest": "BOB"
-  },
-  {
     "moneda": "eur",
     "cotizacion": 14.44203,
     "purchase": 14.44203,
@@ -73001,34 +72993,50 @@
   },
   {
     "moneda": "eur",
-    "cotizacion": 13.15518,
-    "purchase": 13.15518,
+    "cotizacion": 13.12487,
+    "purchase": 13.12487,
     "datetime": "2026-12-09",
     "exchange": "bcb",
     "moneda_dest": "BOB"
   },
   {
     "moneda": "oro",
-    "cotizacion": 3772.84,
-    "purchase": 3772.84,
+    "cotizacion": 3768.81,
+    "purchase": 3768.81,
     "datetime": "2026-12-09",
     "exchange": "bcb",
     "moneda_dest": "USD"
   },
   {
     "moneda": "plata",
-    "cotizacion": 45.142,
-    "purchase": 45.142,
+    "cotizacion": 45.1922,
+    "purchase": 45.1922,
     "datetime": "2026-12-09",
     "exchange": "bcb",
     "moneda_dest": "USD"
   },
   {
     "moneda": "ufv",
-    "cotizacion": 3.38927,
-    "purchase": 3.38927,
+    "cotizacion": 3.38989,
+    "purchase": 3.38989,
     "datetime": "2026-12-09",
     "exchange": "bcb",
+    "moneda_dest": "BOB"
+  },
+  {
+    "moneda": "usd oficial",
+    "cotizacion": 12.08,
+    "purchase": 12.18,
+    "datetime": "2026-12-09",
+    "exchange": "bcb",
+    "moneda_dest": "BOB"
+  },
+  {
+    "moneda": "USDT",
+    "cotizacion": 12.02,
+    "purchase": 12.05,
+    "datetime": "2026-12-09 00:00:06",
+    "exchange": "binancep2p",
     "moneda_dest": "BOB"
   }
 ]
