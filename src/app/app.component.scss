@@ -1336,6 +1336,7 @@ app-root {
 
   &__title {
     min-width: 0;
+    flex: 1 1 0;
   }
 
   &__icon {
@@ -1438,6 +1439,9 @@ app-root {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
+    min-width: 0;
+    max-width: 100%;
+    white-space: nowrap;
 
     &--up {
       color: var(--color-success);
@@ -1454,6 +1458,22 @@ app-root {
       background: rgba(250, 204, 21, 0.1);
       border: 1px solid rgba(250, 204, 21, 0.2);
     }
+  }
+
+  // Four reference cards are narrower than the dashboard itself. Give their
+  // header badge a dedicated row before the name and variation can overlap.
+  .currency-cards--4 &__header {
+    flex-wrap: wrap;
+    row-gap: 0.65rem;
+  }
+
+  .currency-cards--4 &__title {
+    flex: 1 0 calc(100% - 54px);
+  }
+
+  .currency-cards--4 &__variation-chip {
+    flex: 0 1 auto;
+    margin-left: 3.1rem;
   }
 
   &--oro &__variation-chip,
