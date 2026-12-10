@@ -9,6 +9,7 @@ import {
   ElementRef,
   ViewChild,
   inject,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 interface Particle {
@@ -35,6 +36,7 @@ const LINE_WIDTH = 0.7;
   selector: 'app-bg-particles',
   standalone: true,
   template: `<canvas #particlesCanvas aria-hidden="true"></canvas>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       :host {

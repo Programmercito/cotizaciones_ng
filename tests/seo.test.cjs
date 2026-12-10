@@ -180,6 +180,18 @@ test('AdSense publisher matches ads.txt', () => {
   }
 });
 
+test('every published HTML page includes the AdSense loader', () => {
+  const pages = fs.readdirSync(path.join(root, 'public'), { recursive: true })
+    .filter((name) => name.endsWith('.html'));
+  const adSenseLoader = /<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-\d+"\s+crossorigin="anonymous"><\/script>/;
+
+  assert.match(read('src', 'index.html'), adSenseLoader);
+  for (const page of pages) {
+    assert.match(read('public', page), adSenseLoader, page);
+    assert.equal(read('docs', page), read('public', page), page);
+  }
+});
+
 test('published SEO files match their sources and the home bundle exists', () => {
   assert.equal(read('docs', 'sitemap.xml'), read('public', 'sitemap.xml'));
   assert.equal(read('docs', 'ads.txt'), read('public', 'ads.txt'));

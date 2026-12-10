@@ -71,6 +71,23 @@ app-root {
   .orb {
     animation: none;
   }
+
+  .loading::before,
+  .loading p {
+    animation: none;
+  }
+
+  .animate-in,
+  .price-animated,
+  .currency-card__variation-chip,
+  .currency-card__stat,
+  .currency-card__info-source,
+  .currency-card__divider {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
 }
 
 @media (pointer: coarse) {
@@ -95,6 +112,11 @@ app-root {
 
   .theme-light app-root .glass-panel {
     background: rgba(255, 255, 255, 0.94);
+  }
+
+  .currency-card:hover,
+  .header__logo:hover {
+    transform: none;
   }
 }
 
@@ -973,6 +995,8 @@ app-root {
 
 // ── Loading ─────────────────────────────────
 .loading {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -981,11 +1005,24 @@ app-root {
   gap: 1.5rem;
   color: var(--color-loading);
   padding: 2rem;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 18% 25%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.18), transparent 68%);
+    filter: blur(18px);
+    animation: loading-aura 2.8s ease-in-out infinite;
+  }
 
   p {
     font-size: 0.9rem;
     font-weight: 500;
     letter-spacing: 0.02em;
+    animation: loading-label 1.8s ease-in-out infinite;
   }
 
   &__ring {
@@ -1040,6 +1077,16 @@ app-root {
   to {
     transform: rotate(360deg);
   }
+}
+
+@keyframes loading-aura {
+  0%, 100% { transform: scale(0.82); opacity: 0.45; }
+  50% { transform: scale(1.16); opacity: 1; }
+}
+
+@keyframes loading-label {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
 }
 
 // ── Error ───────────────────────────────────

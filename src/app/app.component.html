@@ -27,7 +27,7 @@
       </div>
       <div>
         <h1 class="header__title">Cotizaciones <span>Bolivia</span></h1>
-        <p class="header__subtitle">USD &middot; Oro &middot; Plata &middot; Euro &middot; UFV</p>
+        <p class="header__subtitle">Dólar Bolivia &middot; USD &middot; Oro &middot; Plata &middot; Euro &middot; UFV</p>
       </div>
     </div>
     <div class="header__right">
@@ -91,28 +91,28 @@
 
   <!-- ═══════ SECTION TABS ═══════ -->
   <nav class="section-tabs glass-panel" aria-label="Navegación de secciones">
-    <button class="section-tab" [class.section-tab--active]="activeTab() === 'todo'" (click)="setTab('todo')">
+    <button class="section-tab" (click)="navigateToTab('todos')" [class.section-tab--active]="activeTab() === 'todo'">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
         <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
       </svg>
       Todos
     </button>
-    <button class="section-tab" [class.section-tab--active]="activeTab() === 'usd'" (click)="setTab('usd')">
+    <button class="section-tab" (click)="navigateToTab('usd')" [class.section-tab--active]="activeTab() === 'usd'">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <line x1="12" y1="1" x2="12" y2="23"/>
         <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
       </svg>
       USD
     </button>
-    <button class="section-tab" [class.section-tab--active]="activeTab() === 'metales'" (click)="setTab('metales')">
+    <button class="section-tab" (click)="navigateToTab('otros')" [class.section-tab--active]="activeTab() === 'metales'">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="10"/>
         <path d="M8 12h8M12 8v8"/>
       </svg>
       Otros
     </button>
-    <button class="section-tab" [class.section-tab--active]="activeTab() === 'calculadora'" (click)="setTab('calculadora')">
+    <button class="section-tab" (click)="navigateToTab('calculadora')" [class.section-tab--active]="activeTab() === 'calculadora'">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <rect x="4" y="4" width="16" height="16" rx="3"/>
         <path d="M8 9h8M8 13h5M8 17h6"/>
@@ -213,10 +213,10 @@
   @if (activeTab() === 'usd' || activeTab() === 'todo') {
   <div class="currency-cards currency-cards--3">
     @if (latestOficial(); as ofi) {
-    <app-usd-quote-card kind="oficial" label="USD Oficial" [quote]="ofi" [stats]="statsOficial()" [buyAmount]="animOfiBuy()" [sellAmount]="animOfiSell()" [highlight]="oficialCheaper()" (detailsRequested)="openQuoteDetails('USD Oficial', 'BCB', ofi, statsOficial(), '1.2-2', true)"></app-usd-quote-card>
+     <app-usd-quote-card kind="oficial" label="USD Oficial" [quote]="ofi" [stats]="statsOficial()" [buyAmount]="animOfiBuy()" [sellAmount]="animOfiSell()" [highlight]="oficialCheaper()" [delay]="3" (detailsRequested)="openQuoteDetails('USD Oficial', 'BCB', ofi, statsOficial(), '1.2-2', true)"></app-usd-quote-card>
     }
     @if (latestUsdt(); as usdt) {
-    <app-usd-quote-card kind="usdt" label="USDT" source="Binance P2P" [quote]="usdt" [stats]="statsUsdt()" [buyAmount]="animUsdtBuy()" [sellAmount]="animUsdtSell()" [highlight]="usdtCheaper()" [delay]="1" (detailsRequested)="openQuoteDetails('USDT', 'Binance P2P', usdt, statsUsdt(), '1.2-2', true)"></app-usd-quote-card>
+     <app-usd-quote-card kind="usdt" label="USDT" source="Binance P2P" [quote]="usdt" [stats]="statsUsdt()" [buyAmount]="animUsdtBuy()" [sellAmount]="animUsdtSell()" [highlight]="usdtCheaper()" [delay]="5" (detailsRequested)="openQuoteDetails('USDT', 'Binance P2P', usdt, statsUsdt(), '1.2-2', true)"></app-usd-quote-card>
     }
   </div>
   }
@@ -804,3 +804,5 @@
     </p>
   </footer>
 </main>
+
+<router-outlet></router-outlet>

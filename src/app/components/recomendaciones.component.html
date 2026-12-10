@@ -16,11 +16,11 @@
       <div class="price-summary">
         <div>
           <span>Venta USD oficial</span>
-          <strong>{{ oficial?.cotizacion != null ? (oficial?.cotizacion | number:'1.2-2') + ' BOB' : 'Cargando…' }}</strong>
+          <strong>{{ oficial?.cotizacion != null ? ($safeNavigationMigration(oficial?.cotizacion) | number:'1.2-2') + ' BOB' : 'Cargando…' }}</strong>
         </div>
         <div>
           <span>USDT compra</span>
-          <strong>{{ usdt?.purchase ? (usdt?.purchase | number:'1.2-2') + ' BOB' : (usdt?.cotizacion != null ? (usdt?.cotizacion | number:'1.2-2') + ' BOB' : 'Cargando…') }}</strong>
+          <strong>{{ usdt?.purchase ? ($safeNavigationMigration(usdt?.purchase) | number:'1.2-2') + ' BOB' : (usdt?.cotizacion != null ? ($safeNavigationMigration(usdt?.cotizacion) | number:'1.2-2') + ' BOB' : 'Cargando…') }}</strong>
         </div>
       </div>
     </div>

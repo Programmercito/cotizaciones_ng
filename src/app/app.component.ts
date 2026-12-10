@@ -12,7 +12,8 @@ import {
   effect,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Subscription } from 'rxjs';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, Subscription } from 'rxjs';
 import {
   Chart,
   LineController,
@@ -190,7 +191,7 @@ export const CURRENCIES: CurrencyConfig[] = [
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RecomendacionesComponent, RecomendacionesOtrosComponent, TodosIntroComponent, UsdQuoteCardComponent, ReferenceQuoteCardComponent, QuoteDetailsModalComponent, BgParticlesComponent],
+  imports: [CommonModule, RouterOutlet, RecomendacionesComponent, RecomendacionesOtrosComponent, TodosIntroComponent, UsdQuoteCardComponent, ReferenceQuoteCardComponent, QuoteDetailsModalComponent, BgParticlesComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -205,9 +206,11 @@ export class AppComponent implements OnDestroy {
   @ViewChild('chartUfv') chartUfvCanvas?: ElementRef<HTMLCanvasElement>;
 
   private readonly cotizacionService = inject(CotizacionService);
+  private readonly router = inject(Router);
   private charts: Record<string, Chart | null> = { oficial: null, usdt: null, oro: null, plata: null, euro: null, ufv: null };
 
   private pollSub?: Subscription;
+  private routerSub?: Subscription;
 
   readonly allCotizaciones = signal<Cotizacion[]>([]);
   readonly loading = signal(true);
@@ -267,6 +270,18 @@ export class AppComponent implements OnDestroy {
     this.pendingAnimationTab = tab;
     this.activeTab.set(tab);
     if (sameTab) this.scheduleChartRebuild(tab);
+  }
+
+  navigateToTab(path: 'todos' | 'usd' | 'otros' | 'calculadora'): void {
+    void this.router.navigateByUrl(path === 'todos' ? '/' : `/${path}`);
+  }
+
+  private tabFromUrl(url: string): 'todo' | 'usd' | 'metales' | 'calculadora' {
+    const path = url.split('?')[0].replace(/^\/+/, '').split('/')[0];
+    if (path === 'usd') return 'usd';
+    if (path === 'otros') return 'metales';
+    if (path === 'calculadora') return 'calculadora';
+    return 'todo';
   }
 
   private rebuildVisibleCharts(tab: 'todo' | 'usd' | 'metales' | 'calculadora'): void {
@@ -457,6 +472,9 @@ export class AppComponent implements OnDestroy {
     if (savedTheme) this.theme.set(savedTheme);
     this.applyTheme();
 
+    this.routerSub = this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe((event) => this.setTab(this.tabFromUrl(event.urlAfterRedirects)));
 
     this.pollSub = this.cotizacionService.cotizaciones$.subscribe({
       next: (result: CotizacionResult) => {
@@ -499,6 +517,7 @@ export class AppComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     this.pollSub?.unsubscribe();
+    this.routerSub?.unsubscribe();
     if (this.chartRebuildTimer !== undefined) window.clearTimeout(this.chartRebuildTimer);
     this.countUpTimers.forEach((t) => cancelAnimationFrame(t));
     this.cancelAllCountUps();

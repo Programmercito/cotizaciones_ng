@@ -1,6 +1,8 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { AppComponent, calculateDailyChange, computeCountUpStart, clampPositive } from './app.component';
+import { routes } from './app.routes';
 import { CotizacionService } from './services/cotizacion.service';
 
 const cotizacionServiceMock = {
@@ -11,7 +13,7 @@ describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
-      providers: [{ provide: CotizacionService, useValue: cotizacionServiceMock }],
+      providers: [provideRouter(routes), { provide: CotizacionService, useValue: cotizacionServiceMock }],
     }).compileComponents();
   });
 
@@ -26,6 +28,44 @@ describe('AppComponent', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Cotizaciones');
+  });
+
+  it('syncs the active section with hash-router navigation', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/usd');
+    expect(app.activeTab()).toBe('usd');
+
+    await router.navigateByUrl('/calculadora');
+    expect(app.activeTab()).toBe('calculadora');
+    fixture.destroy();
+  });
+
+  it('uses the root route for the Todos section', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/');
+
+    expect(router.url).toBe('/');
+    expect(fixture.componentInstance.activeTab()).toBe('todo');
+    fixture.destroy();
+  });
+
+  it('navigates when a section button is pressed', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const router = TestBed.inject(Router);
+    const usdButton = fixture.nativeElement.querySelectorAll('.section-tab')[1] as HTMLButtonElement;
+
+    usdButton.click();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/usd');
+    fixture.destroy();
   });
 
   it('opens and closes quote details from parent-owned state', () => {
