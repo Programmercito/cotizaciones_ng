@@ -7,12 +7,18 @@ const crypto = require('node:crypto');
 const root = path.join(__dirname, '..');
 const origin = 'https://dolarbolivia.org';
 const read = (...parts) => fs.readFileSync(path.join(root, ...parts), 'utf8');
+const infoPages = () => [...read('public', 'sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)]
+  .map((match) => new URL(match[1]).pathname.slice(1))
+  .filter(Boolean);
+const guideNames = () => infoPages()
+  .filter((name) => name.startsWith('guias/'))
+  .map((name) => name.slice('guias/'.length));
 
 test('sitemap lists each indexable page once with its canonical URL', () => {
   const sitemap = read('public', 'sitemap.xml');
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  const pages = fs.readdirSync(path.join(root, 'public'), { recursive: true })
-    .filter((name) => name.endsWith('.html'))
+  const pages = fs.readdirSync(path.join(root, 'dist'), { recursive: true })
+    .filter((name) => name.endsWith('.html') && path.basename(name) !== 'index.html')
     .map((name) => `${origin}/${name.split(path.sep).join('/')}`);
 
   assert.deepEqual(new Set(urls), new Set([`${origin}/`, ...pages]));
@@ -21,7 +27,7 @@ test('sitemap lists each indexable page once with its canonical URL', () => {
 
   for (const url of urls) {
     const relative = new URL(url).pathname.slice(1);
-    const html = relative ? read('public', ...relative.split('/')) : read('src', 'index.html');
+    const html = relative ? read('dist', ...relative.split('/')) : read('dist', 'index.html');
     assert.ok(html.includes(`<link rel="canonical" href="${url}">`), url);
     assert.match(html, /<title>[^<]+<\/title>/);
     assert.match(html, /<meta name="description"\s+content="[^"]+">/);
@@ -40,19 +46,25 @@ test('every page has consistent navigation and sitemap pages are reachable from 
     .map((match) => new URL(match[1], origin))
     .filter((url) => url.origin === origin)
     .map((url) => url.pathname);
-  const home = read('src', 'index.html');
-  const homeMenu = read('src', 'app', 'app.component.html')
+  const home = read('dist', 'index.html');
+  const homeMenu = home
     .match(/<nav class="footer__legal"[^>]*>([\s\S]*?)<\/nav>/);
   assert.ok(homeMenu, 'home navigation');
   assert.deepEqual(links(homeMenu[1]), menuPaths);
 
   const pages = new Map([['/', `${home}\n${homeMenu[1]}`]]);
+  let sharedHeader;
+  let sharedFooter;
   for (const pathname of paths.filter((value) => value !== '/')) {
-    const html = read('public', ...pathname.slice(1).split('/'));
+    const html = read('dist', ...pathname.slice(1).split('/'));
     const header = html.match(/<header class="site-header">([\s\S]*?)<\/header>/);
     const footer = html.match(/<footer class="site-footer">([\s\S]*?)<\/footer>/);
     assert.ok(header, `header missing: ${pathname}`);
     assert.ok(footer, `footer missing: ${pathname}`);
+    sharedHeader ??= header[0];
+    sharedFooter ??= footer[0];
+    assert.equal(header[0], sharedHeader, `inconsistent header: ${pathname}`);
+    assert.equal(footer[0], sharedFooter, `inconsistent footer: ${pathname}`);
     assert.ok(html.indexOf(header[0]) < html.indexOf('<h1>'), pathname);
     assert.ok(html.indexOf(footer[0]) > html.indexOf('<h1>'), pathname);
     assert.ok(links(header[1]).includes('/'), pathname);
@@ -78,17 +90,24 @@ test('every page has consistent navigation and sitemap pages are reachable from 
 test('static pages request the current stylesheet version', () => {
   const stylesheet = fs.readFileSync(path.join(root, 'public', 'assets', 'page.css'));
   const hash = crypto.createHash('sha256').update(stylesheet).digest('hex').slice(0, 12);
-  const pages = fs.readdirSync(path.join(root, 'public'), { recursive: true })
-    .filter((name) => name.endsWith('.html'));
+  const pages = infoPages();
   for (const page of pages) {
-    assert.ok(read('public', page).includes(`href="/assets/page.css?v=${hash}"`), page);
+    assert.ok(read('dist', page).includes(`href="/assets/page.css?v=${hash}"`), page);
   }
 });
 
-test('home page has no pre-Angular content and valid site metadata', () => {
-  const html = read('src', 'index.html');
-  assert.match(html, /<app-root>\s*<\/app-root>/);
-  assert.doesNotMatch(html, /class="fallback"|Activá JavaScript/);
+test('migrated pages preserve spacing around inline links and emphasis', () => {
+  const about = read('dist', 'about.html');
+  const guide = read('dist', 'guias', 'como-leer-el-spread-compra-venta.html');
+  assert.match(about, /es mantenido por\s+<a href="https:\/\/devcito\.org"/);
+  assert.match(guide, /aproximadamente\s+<strong>4,17% del monto pagado<\/strong>/);
+});
+
+test('Astro home page renders the dashboard and valid site metadata', () => {
+  const html = read('dist', 'index.html');
+  assert.match(html, /<h1 class="header__title">Cotizaciones/);
+  assert.match(html, /<meta charset="utf-8">/);
+  assert.doesNotMatch(html, /<app-root>/);
   const title = html.match(/<title>([^<]+)<\/title>/)[1];
   assert.ok(title.includes('Cotizaciones Bolivia'));
   assert.ok(html.includes(`<meta property="og:title" content="${title}">`));
@@ -100,23 +119,21 @@ test('home page has no pre-Angular content and valid site metadata', () => {
 });
 
 test('guides have a share image and a large social card', () => {
-  for (const name of fs.readdirSync(path.join(root, 'public', 'guias'))) {
-    if (!name.endsWith('.html')) continue;
-    const html = read('public', 'guias', name);
+  for (const name of guideNames()) {
+    const html = read('dist', 'guias', name);
     assert.ok(html.includes(`<meta property="og:image" content="${origin}/og-image.png">`), name);
     assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
   }
   const image = fs.readFileSync(path.join(root, 'public', 'og-image.png'));
-  const home = read('src', 'index.html');
+  const home = read('dist', 'index.html');
   assert.ok(home.includes(`<meta property="og:image:width" content="${image.readUInt32BE(16)}">`));
   assert.ok(home.includes(`<meta property="og:image:height" content="${image.readUInt32BE(20)}">`));
 });
 
 test('guide articles do not repeat substantial paragraphs', () => {
   const paragraphs = new Map();
-  for (const name of fs.readdirSync(path.join(root, 'public', 'guias'))) {
-    if (!name.endsWith('.html')) continue;
-    const html = read('public', 'guias', name);
+  for (const name of guideNames()) {
+    const html = read('dist', 'guias', name);
     const article = html.slice(html.indexOf('<h1>'), html.indexOf('<div class="disclaimer">'));
     for (const match of article.matchAll(/<p(?!\s+class="article-meta")[^>]*>([\s\S]*?)<\/p>/g)) {
       const text = match[1].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -128,9 +145,8 @@ test('guide articles do not repeat substantial paragraphs', () => {
 });
 
 test('guide structured data matches the visible article and navigation', () => {
-  for (const name of fs.readdirSync(path.join(root, 'public', 'guias'))) {
-    if (!name.endsWith('.html')) continue;
-    const html = read('public', 'guias', name);
+  for (const name of guideNames()) {
+    const html = read('dist', 'guias', name);
     const title = html.match(/<h1>([^<]+)<\/h1>/)[1];
     const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
     const graph = JSON.parse(json)['@graph'];
@@ -153,7 +169,7 @@ test('guide structured data matches the visible article and navigation', () => {
 });
 
 test('FAQ structured data matches the visible questions and answers', () => {
-  const html = read('public', 'preguntas-frecuentes.html');
+  const html = read('dist', 'preguntas-frecuentes.html');
   const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
   const faq = JSON.parse(json);
   const text = (value) => value.replace(/<[^>]*>/g, '').replace(/&#64;/g, '@').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
@@ -167,13 +183,12 @@ test('FAQ structured data matches the visible questions and answers', () => {
 });
 
 test('AdSense publisher matches ads.txt', () => {
-  const html = read('src', 'index.html');
+  const html = read('dist', 'index.html');
   const publisher = html.match(/adsbygoogle\.js\?client=ca-(pub-\d+)/)[1];
   assert.ok(read('public', 'ads.txt').split(/\r?\n/).some((line) =>
     line.trim() === `google.com, ${publisher}, DIRECT, f08c47fec0942fa0`));
-  for (const name of fs.readdirSync(path.join(root, 'public', 'guias'))) {
-    if (!name.endsWith('.html')) continue;
-    const guide = read('public', 'guias', name);
+  for (const name of guideNames()) {
+    const guide = read('dist', 'guias', name);
     const scripts = [...guide.matchAll(/<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-(pub-\d+)" crossorigin="anonymous"><\/script>/g)];
     assert.equal(scripts.length, 1, name);
     assert.equal(scripts[0][1], publisher, name);
@@ -181,30 +196,25 @@ test('AdSense publisher matches ads.txt', () => {
 });
 
 test('every published HTML page includes the AdSense loader', () => {
-  const pages = fs.readdirSync(path.join(root, 'public'), { recursive: true })
-    .filter((name) => name.endsWith('.html'));
+  const pages = infoPages();
   const adSenseLoader = /<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-\d+"\s+crossorigin="anonymous"><\/script>/;
 
-  assert.match(read('src', 'index.html'), adSenseLoader);
+  assert.match(read('dist', 'index.html'), adSenseLoader);
   for (const page of pages) {
-    assert.match(read('public', page), adSenseLoader, page);
-    assert.equal(read('docs', page), read('public', page), page);
+    assert.match(read('dist', page), adSenseLoader, page);
   }
 });
 
-test('published SEO files match their sources and the home bundle exists', () => {
-  assert.equal(read('docs', 'sitemap.xml'), read('public', 'sitemap.xml'));
-  assert.equal(read('docs', 'ads.txt'), read('public', 'ads.txt'));
-  const pages = fs.readdirSync(path.join(root, 'public'), { recursive: true })
-    .filter((name) => name.endsWith('.html'));
-  for (const page of pages) {
-    assert.equal(read('docs', page), read('public', page), page);
-  }
-  const source = read('src', 'index.html');
-  const published = read('docs', 'index.html');
-  assert.equal(published.match(/<title>([^<]+)<\/title>/)[1], source.match(/<title>([^<]+)<\/title>/)[1]);
+test('built SEO files match their sources and the home bundle exists', () => {
+  assert.equal(read('dist', 'sitemap.xml'), read('public', 'sitemap.xml'));
+  assert.equal(read('dist', 'ads.txt'), read('public', 'ads.txt'));
+  for (const page of infoPages()) assert.ok(fs.existsSync(path.join(root, 'dist', page)), page);
+  const published = read('dist', 'index.html');
   assert.match(published, /<base href="\/">/);
-  assert.match(published, /<app-root>\s*<\/app-root>/);
-  const bundle = published.match(/src="(main-[^"]+\.js)"/)[1];
-  assert.ok(fs.existsSync(path.join(root, 'docs', bundle)), bundle);
+  assert.match(published, /<h1 class="header__title">Cotizaciones/);
+  const bundle = published.match(/src="(\/_astro\/[^"]+\.js)"/)[1];
+  assert.ok(fs.existsSync(path.join(root, 'dist', bundle.slice(1))), bundle);
+  for (const section of ['usd', 'otros', 'calculadora']) {
+    assert.ok(fs.existsSync(path.join(root, 'dist', section, 'index.html')), section);
+  }
 });

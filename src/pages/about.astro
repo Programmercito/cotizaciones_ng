@@ -1,0 +1,98 @@
+---
+import InfoPage from '../layouts/InfoPage.astro';
+---
+
+<InfoPage>
+  <Fragment slot="head">
+<title>Sobre Nosotros - Cotizaciones Bolivia</title>
+  <meta name="description" content="Conocé Cotizaciones Bolivia: quién lo desarrolla, por qué existe, de dónde provienen los datos del dólar oficial, USDT, oro, plata, euro y UFV, y cómo se mantiene el proyecto.">
+  <link rel="canonical" href="https://dolarbolivia.org/about.html">
+  <meta property="og:title" content="Sobre Nosotros - Cotizaciones Bolivia">
+  <meta property="og:description" content="Quién desarrolla Cotizaciones Bolivia, por qué existe y de dónde provienen los datos.">
+  <meta property="og:url" content="https://dolarbolivia.org/about.html">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://dolarbolivia.org/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  </Fragment>
+<div class="container">
+  <nav class="breadcrumbs"><a href="/">Inicio</a></nav>
+  <h1>Sobre Cotizaciones Bolivia</h1>
+
+  <p class="lede">
+    <strong>Cotizaciones Bolivia</strong> es un dashboard gratuito que centraliza las principales cotizaciones del
+    mercado cambiario boliviano en un solo lugar: el dólar oficial del BCB, el USDT del mercado P2P de Binance, y
+    los valores del oro, la plata, el euro y la UFV, todos en bolivianos y con datos históricos.
+  </p>
+
+  <h2>Por qué existe este proyecto</h2>
+  <p>
+    Desde 2023, seguir el valor del dinero en Bolivia se volvió más complejo: al tipo de cambio oficial se sumó
+    un mercado paralelo donde el USDT marca otro precio. La información estaba repartida entre el sitio del BCB, las
+    plataformas P2P y grupos de redes sociales, sin una forma rápida de comparar ambas referencias lado a lado.
+    Este proyecto nació para resolver ese problema: una sola pantalla donde ver el oficial y el paralelo, su brecha,
+    el spread de compra y venta, los gráficos históricos y una calculadora para convertir montos con la tasa
+    correcta.
+  </p>
+
+  <h2>¿Quiénes somos?</h2>
+  <p>
+    El proyecto fue creado y es mantenido por
+    <a href="https://devcito.org" target="_blank" rel="noopener noreferrer">devcito</a>, un desarrollador de
+    software boliviano. Cotizaciones Bolivia es un proyecto independiente: no pertenece al Banco Central de
+    Bolivia, no tiene relación con Binance ni con ninguna casa de cambio, y no recibe instrucciones de ninguna
+    entidad financiera o política. Se sostiene con el trabajo de su creador y, eventualmente, con publicidad
+    no invasiva que permita cubrir los costos de operación.
+  </p>
+
+  <h2>Qué ofrecemos</h2>
+  <ul>
+    <li>Cotización del <strong>dólar oficial</strong> según el Banco Central de Bolivia (BCB), con compra y venta.</li>
+    <li>Precio del <strong>USDT</strong> en el mercado P2P de Binance, actualizado con la actividad del mercado.</li>
+    <li>Valores de <strong>oro, plata, euro y UFV</strong> publicados por el BCB.</li>
+    <li><strong>Gráficos históricos</strong>, máximos, mínimos, promedios, spread y variación diaria de cada activo.</li>
+    <li><strong>Calculadora</strong> de USD a BOB y de BOB a USD con la tasa oficial o USDT, lado compra o venta.</li>
+    <li><strong>Guías escritas</strong> sobre el mercado cambiario boliviano: <a href="/guias.html">ver todas las guías</a>.</li>
+  </ul>
+
+  <h2>Fuentes de datos y actualización</h2>
+  <p>
+    Las referencias incluyen el <a href="https://www.bcb.gob.bo/bcb_tco_publico_ultima_cotizacion.php">tipo de cambio oficial del BCB</a>,
+    sus <a href="https://www.bcb.gob.bo/">cotizaciones de otros activos</a> y el mercado P2P de Binance para USDT,
+    consultado mediante <a href="https://criptoya.com/api/binancep2p/USDT/BOB">CriptoYa</a>. La aplicación consulta
+    periódicamente el archivo de datos del proyecto. El oro y la plata se expresan en USD por onza troy; las demás
+    tarjetas indican su moneda. Cada tarjeta muestra la fecha de su cotización y el pie indica la última actualización
+    del USDT. Las cotizaciones son referencias: verificá las condiciones antes de operar.
+  </p>
+
+  <h2>Nuestros principios</h2>
+  <ul>
+    <li><strong>Transparencia:</strong> las fuentes de cada dato están identificadas y son verificables por cualquiera.</li>
+    <li><strong>Neutralidad:</strong> publicamos información, no opiniones sobre política ni recomendaciones de inversión.</li>
+    <li><strong>Acceso libre:</strong> el dashboard es gratuito, sin registro y funciona en cualquier dispositivo.</li>
+    <li><strong>Privacidad:</strong> el sitio no requiere registro; consultá la <a href="/privacy-policy.html">política de privacidad</a> para conocer los servicios utilizados.</li>
+  </ul>
+
+  <h2>Contacto</h2>
+  <p>
+    Para reportar errores en los datos, sugerir mejoras o hacernos cualquier consulta, escribinos a
+    <a href="mailto:contact@dolarbolivia.org">contact&#64;dolarbolivia.org</a> o visitá la
+    <a href="/contact.html">página de contacto</a>. Las dudas más comunes están respondidas en las
+    <a href="/preguntas-frecuentes.html">preguntas frecuentes</a>.
+  </p>
+
+  <div class="disclaimer">
+    La información publicada en este sitio tiene fines exclusivamente informativos y no constituye asesoramiento
+    financiero, legal ni de inversión. Verificá siempre los valores con tu banco o casa de cambio antes de realizar
+    operaciones.
+  </div>
+
+  <p>
+    <a href="/guias.html">Guías</a> ·
+    <a href="/preguntas-frecuentes.html">Preguntas frecuentes</a> ·
+    <a href="/privacy-policy.html">Política de Privacidad</a> ·
+    <a href="/terms-of-service.html">Términos y Condiciones</a>
+  </p>
+
+  <a class="back" href="/">← Volver al inicio</a>
+</div>
+</InfoPage>

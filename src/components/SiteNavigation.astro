@@ -1,0 +1,18 @@
+---
+const { dashboard = false } = Astro.props;
+const links = [
+  { href: '/', label: 'Inicio' },
+  { href: '/guias.html', label: 'Guías' },
+  { href: '/preguntas-frecuentes.html', label: 'Preguntas frecuentes' },
+  { href: '/contact.html', label: 'Contacto' },
+  { href: '/about.html', label: 'Sobre nosotros' },
+  { href: '/privacy-policy.html', label: 'Política de Privacidad' },
+  { href: '/terms-of-service.html', label: 'Términos y Condiciones' },
+];
+---
+
+<nav class={dashboard ? 'footer__legal' : 'site-nav'} aria-label={dashboard ? 'Información legal' : 'Navegación del sitio'}>
+  {links.map(({ href, label }, index) => (
+    <>{dashboard && index > 0 && <span>&middot;</span>}<a href={href}>{label}</a></>
+  ))}
+</nav>

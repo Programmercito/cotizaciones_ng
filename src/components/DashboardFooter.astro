@@ -1,0 +1,10 @@
+---
+import SiteNavigation from './SiteNavigation.astro';
+---
+
+<footer class="footer animate-in" style="--delay: 16">
+          <div class="footer__divider"><div class="footer__divider-line"></div><div class="footer__divider-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg></div><div class="footer__divider-line"></div></div>
+          <p class="footer__data-info">Datos de <strong>BCB</strong> y <strong>Binance P2P</strong><span id="last-update"></span></p>
+          <SiteNavigation dashboard />
+          <p class="footer__credit">Hecho con <span class="footer__heart">❤️</span> por <a href="https://devcito.org" target="_blank" rel="noopener noreferrer" class="footer__brand-link">devcito</a> &nbsp;&middot;&nbsp; &copy; {new Date().getFullYear()}</p>
+        </footer>

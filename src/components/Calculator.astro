@@ -1,0 +1,18 @@
+<section id="calculator" class="calculator-shell glass-panel animate-in" style="--delay: 0" hidden>
+            <div class="calculator-shell__header"><div><p class="eyebrow">Herramienta rápida</p><h2>Calculadora de dólares en BOB</h2><p class="calculator-shell__lede">Elige entre el dólar oficial o USDT, selecciona compra o venta y transforma cualquier monto en segundos.</p></div><div class="mini-badges"><span class="mini-badge">USD Oficial</span><span class="mini-badge">USDT</span></div></div>
+            <div class="calculator-grid">
+              <article class="calc-card calc-card--controls glass-panel">
+                <div class="calc-card__header"><h3>1. Tipo de dólar</h3><span class="pill pill--soft" id="calculator-label"></span></div>
+                <div class="chip-grid"><button class="chip" data-calc-currency="oficial">USD Oficial</button><button class="chip" data-calc-currency="usdt">USDT</button></div>
+                <div class="calc-card__header calc-card__header--spaced"><h3>2. Dirección</h3></div>
+                <div class="chip-grid chip-grid--two"><button class="chip chip--accent" data-calc-mode="usdToBob">USD → BOB</button><button class="chip chip--accent" data-calc-mode="bobToUsd">BOB → USD</button></div>
+                <div class="calc-card__header calc-card__header--spaced"><h3>3. Compra o venta</h3></div>
+                <div class="chip-grid chip-grid--two"><button class="chip chip--success" data-calc-side="compra">Compra</button><button class="chip chip--success" data-calc-side="venta">Venta</button></div>
+                <label class="input-field calc-input-bottom"><span>Monto a convertir</span><input id="calculator-amount" type="text" inputmode="decimal" pattern="[0-9.,]*" value="100" /></label>
+              </article>
+              <div class="calc-right"><div class="tasa-row"><span class="result-pill" id="calculator-side"></span><strong><span id="calculator-rate"></span> <small>BOB / 1 USD</small></strong></div>
+                <article class="calc-card calc-card--result glass-panel"><p class="result-copy" id="calculator-hint"></p><div class="result-grid"><div class="result-box"><span>Ingresado</span><strong id="calculator-input"></strong></div><div class="result-box result-box--main"><span>Resultado</span><strong id="calculator-result"></strong></div></div><p class="mini-note">Tip: para convertir USD a BOB usá la tasa de venta; para comprar USD con BOB usá la tasa de compra.</p></article>
+              </div>
+            </div>
+            <article class="guide-box glass-panel"><h3>Cómo usar esta calculadora y por qué importan compra y venta</h3><p>Esta herramienta te sirve para estimar cuánto valen tus dólares o bolivianos en el mercado actual. Si vas a convertir USD a BOB, la tasa de venta es la más útil porque te indica cuánto recibes al vender dólares. Si vas a convertir BOB a USD, la tasa de compra te muestra cuánto cuesta comprar dólares con bolivianos.</p><p>USD Oficial representa la tasa del Banco Central de Bolivia, mientras que USDT se usa como alternativa estable y rápida para pagos digitales o cripto. Con esta calculadora puedes comparar ambos tipos de cambio en una sola pantalla, revisar si conviene comprar o vender según el momento y decidir con más claridad cuándo te saldrá mejor usar una moneda u otra.</p><p>En resumen: compra = lo que pagas por cada dólar cuando cambias bolivianos a dólares; venta = lo que recibes por cada dólar cuando los cambias a bolivianos. Usar la tasa correcta te ayuda a estimar mejor tu gasto real, evitar sorpresas y comparar USD Oficial y USDT con una sola mirada.</p></article>
+          </section>
