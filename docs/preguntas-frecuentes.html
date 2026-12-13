@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>document.documentElement.classList.toggle('theme-light', localStorage.getItem('theme') === 'light');</script>
     
 <title>Preguntas frecuentes sobre cotizaciones en Bolivia | Cotizaciones Bolivia</title>
   <meta name="description" content="Preguntas frecuentes: de dónde salen los datos, cada cuánto se actualizan, qué es el spread, diferencia entre dólar oficial y USDT, y más.">
@@ -17,18 +18,21 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿De dónde provienen los datos?","acceptedAnswer":{"@type":"Answer","text":"El dólar oficial, el oro, la plata, el euro y la UFV provienen de datos públicos del Banco Central de Bolivia (BCB). El precio del USDT proviene del mercado P2P de Binance."}},{"@type":"Question","name":"¿Cada cuánto se actualizan las cotizaciones?","acceptedAnswer":{"@type":"Answer","text":"El sitio consulta periódicamente los datos disponibles y muestra la fecha de cada cotización en su tarjeta. El pie indica la última actualización del USDT; los datos del BCB dependen de la publicación oficial."}},{"@type":"Question","name":"¿Cuál es la diferencia entre el dólar oficial y el USDT?","acceptedAnswer":{"@type":"Answer","text":"El dólar oficial es la tasa de referencia publicada por el BCB. El USDT es una criptomoneda estable diseñada para seguir al dólar que se negocia persona a persona; su precio en bolivianos depende de la oferta y la demanda. Ver guía completa."}},{"@type":"Question","name":"¿Qué es el spread de compra y venta?","acceptedAnswer":{"@type":"Answer","text":"En este sitio es la diferencia entre la tasa a la que comprás dólares o USDT y la tasa a la que los vendés. En P2P puede ser negativa si las cotizaciones se cruzan; revisá también comisiones y condiciones. Ver guía completa."}},{"@type":"Question","name":"¿Qué es la UFV?","acceptedAnswer":{"@type":"Answer","text":"La Unidad de Fomento de Vivienda es una unidad de cuenta cuyo valor se ajusta diariamente con la inflación. Se usa en créditos hipotecarios, alquileres y algunos contratos. Ver guía completa."}},{"@type":"Question","name":"¿Este sitio vende dólares o criptomonedas?","acceptedAnswer":{"@type":"Answer","text":"No. Somos un sitio exclusivamente informativo. No operamos compra ni venta de ningún activo ni ofrecemos asesoramiento financiero."}},{"@type":"Question","name":"¿Cómo uso la calculadora de conversión?","acceptedAnswer":{"@type":"Answer","text":"Elegí la moneda (dólar oficial o USDT), la dirección (USD a BOB o BOB a USD) y el lado de la operación (compra o venta), e ingresá el monto. Para convertir dólares a bolivianos usá la tasa de venta; para comprar dólares con bolivianos usá la tasa de compra."}},{"@type":"Question","name":"¿Puedo usar los datos en mi propio proyecto?","acceptedAnswer":{"@type":"Answer","text":"Los datos provienen de fuentes públicas (BCB y Binance P2P). Si los replicás, te pedimos citar la fuente. El diseño y el código del sitio son propiedad de devcito y no pueden copiarse sin autorización."}},{"@type":"Question","name":"¿Encontraste un error en los datos?","acceptedAnswer":{"@type":"Answer","text":"Escribinos a contact@dolarbolivia.org con el detalle (moneda, valor y hora) y lo revisamos. También podés usar la página de contacto."}}]}</script>
   
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9676834375313066" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="/assets/page.css?v=f7f9f43a4fc5">
+    <link rel="stylesheet" href="/assets/page.css?v=c69e5adddfcb">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  </head>
+  <link rel="stylesheet" href="/_astro/scrollbar.VjXZoM4x.css"></head>
   <body>
-    <header class="site-header">
-  <a class="site-brand" href="/" aria-label="Cotizaciones Bolivia, inicio">
-    <span class="site-brand__logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5zM2 12l10 5 10-5M2 17l10 5 10-5"></path></svg></span>
-    <span><span class="site-brand__name">Cotizaciones <span>Bolivia</span></span><span class="site-brand__subtitle">USD · Oro · Plata · Euro · UFV</span></span>
-  </a>
-  <a class="site-header__link" href="/">Ver cotizaciones</a>
-</header>
-    
+    <div class="dashboard">
+      <header class="header glass-panel site-header">
+          <a class="header__left" href="/" aria-label="Cotizaciones Bolivia, inicio">
+            <div class="header__logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><defs><linearGradient id="logoGrad" x1="2" y1="2" x2="22" y2="22"><stop stop-color="#22d3ee"></stop><stop offset="1" stop-color="#818cf8"></stop></linearGradient></defs></svg></div>
+            <div><span class="header__title">Cotizaciones <span>Bolivia</span></span><p class="header__subtitle">Dólar Bolivia &middot; USD &middot; Oro &middot; Plata &middot; Euro &middot; UFV</p></div>
+          </a>
+          <div class="header__right">
+            <a class="site-header__link" href="/">Ver cotizaciones</a>
+          </div>
+        </header>
+      
   
 <div class="container">
   <nav class="breadcrumbs"><a href="/">Inicio</a></nav>
@@ -83,12 +87,14 @@
   <a class="back" href="/">← Volver al inicio</a>
 </div>
 
-    <footer class="site-footer">
-  <div class="site-footer__divider" aria-hidden="true"><span class="site-footer__icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5zM2 12l10 5 10-5M2 17l10 5 10-5"></path></svg></span></div>
-  <nav class="site-nav" aria-label="Navegación del sitio">
-  <a href="/">Inicio</a><a href="/guias.html">Guías</a><a href="/preguntas-frecuentes.html">Preguntas frecuentes</a><a href="/contact.html">Contacto</a><a href="/about.html">Sobre nosotros</a><a href="/privacy-policy.html">Política de Privacidad</a><a href="/terms-of-service.html">Términos y Condiciones</a>
+      <footer class="footer site-footer">
+  <div class="footer__divider"><div class="footer__divider-line"></div><div class="footer__divider-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg></div><div class="footer__divider-line"></div></div>
+  
+  <nav class="footer__legal" aria-label="Información legal">
+  <a href="/">Inicio</a><span>&middot;</span><a href="/guias.html">Guías</a><span>&middot;</span><a href="/preguntas-frecuentes.html">Preguntas frecuentes</a><span>&middot;</span><a href="/contact.html">Contacto</a><span>&middot;</span><a href="/about.html">Sobre nosotros</a><span>&middot;</span><a href="/privacy-policy.html">Política de Privacidad</a><span>&middot;</span><a href="/terms-of-service.html">Términos y Condiciones</a>
 </nav>
-  <p class="site-footer__credit">Hecho con ♥ por <a href="https://devcito.org" target="_blank" rel="noopener noreferrer">devcito</a></p>
+  <p class="footer__credit">Hecho con <span class="footer__heart">❤️</span> por <a href="https://devcito.org" target="_blank" rel="noopener noreferrer" class="footer__brand-link">devcito</a></p>
 </footer>
+    </div>
   </body>
 </html>

@@ -1,0 +1,17 @@
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--global-scrollbar);
+  border-radius: 3px;
+
+  &:hover {
+    background: var(--global-scrollbar-hover);
+  }
+}

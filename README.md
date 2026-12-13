@@ -35,9 +35,9 @@ npm run preview
 
 Las rutas del tablero son `/`, `/usd`, `/otros` y `/calculadora`. Las guías y
 otras páginas informativas están en `src/pages/` y conservan sus URL `.html`.
-Comparten el layout `src/layouts/InfoPage.astro` y los componentes de cabecera,
-pie y navegación de `src/components/`. El tablero también reutiliza la misma
-navegación y sus propios componentes de secciones.
+Las páginas informativas usan `src/layouts/InfoPage.astro` y comparten la
+cabecera, el pie, la navegación y los colores del tablero. Conservan el tema
+claro u oscuro elegido en el inicio.
 
 Los metadatos de la portada están en `src/content/head.html`;
 `public/robots.txt` y `public/sitemap.xml` mantienen las URL canónicas.

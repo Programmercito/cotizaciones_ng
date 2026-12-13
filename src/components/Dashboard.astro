@@ -6,8 +6,9 @@ import recomendaciones from '../content/recomendaciones.html?raw';
 import DashboardHeader from './DashboardHeader.astro';
 import SectionTabs from './SectionTabs.astro';
 import Calculator from './Calculator.astro';
-import DashboardFooter from './DashboardFooter.astro';
+import SiteFooter from './SiteFooter.astro';
 import '../styles.scss';
+import '../styles/scrollbar.scss';
 import '../styles/dashboard.scss';
 import '../styles/intro.scss';
 import '../styles/recomendaciones.scss';
@@ -38,7 +39,7 @@ import '../styles/otros.scss';
           <div id="intro" hidden set:html={intro}></div>
           <button class="scroll-top-btn" id="scroll-top" aria-label="Volver arriba"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"></path></svg></button>
         </div>
-        <DashboardFooter />
+        <SiteFooter dashboard />
       </main>
     </div>
     <script>import '../scripts/dashboard.js';</script>

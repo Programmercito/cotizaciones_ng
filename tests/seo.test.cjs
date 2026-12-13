@@ -57,8 +57,8 @@ test('every page has consistent navigation and sitemap pages are reachable from 
   let sharedFooter;
   for (const pathname of paths.filter((value) => value !== '/')) {
     const html = read('dist', ...pathname.slice(1).split('/'));
-    const header = html.match(/<header class="site-header">([\s\S]*?)<\/header>/);
-    const footer = html.match(/<footer class="site-footer">([\s\S]*?)<\/footer>/);
+    const header = html.match(/<header class="header glass-panel site-header">([\s\S]*?)<\/header>/);
+    const footer = html.match(/<footer class="footer site-footer">([\s\S]*?)<\/footer>/);
     assert.ok(header, `header missing: ${pathname}`);
     assert.ok(footer, `footer missing: ${pathname}`);
     sharedHeader ??= header[0];
@@ -68,7 +68,7 @@ test('every page has consistent navigation and sitemap pages are reachable from 
     assert.ok(html.indexOf(header[0]) < html.indexOf('<h1>'), pathname);
     assert.ok(html.indexOf(footer[0]) > html.indexOf('<h1>'), pathname);
     assert.ok(links(header[1]).includes('/'), pathname);
-    const menu = footer[1].match(/<nav class="site-nav" aria-label="Navegación del sitio">([\s\S]*?)<\/nav>/);
+    const menu = footer[1].match(/<nav class="footer__legal" aria-label="Información legal">([\s\S]*?)<\/nav>/);
     assert.ok(menu, `footer navigation missing: ${pathname}`);
     assert.deepEqual(links(menu[1]), menuPaths, pathname);
     pages.set(pathname, html);
@@ -85,6 +85,19 @@ test('every page has consistent navigation and sitemap pages are reachable from 
     }
   }
   assert.deepEqual(new Set(paths.filter((pathname) => !visited.has(pathname))), new Set());
+});
+
+test('information pages share the dashboard branding and saved theme', () => {
+  const home = read('dist', 'index.html');
+  for (const page of infoPages()) {
+    const html = read('dist', page);
+    for (const shared of ['header__logo', 'header__title', 'header__subtitle', 'footer__divider-icon', 'footer__brand-link']) {
+      assert.ok(home.includes(`class="${shared}"`), shared);
+      assert.ok(html.includes(`class="${shared}"`), `${page}: ${shared}`);
+    }
+    assert.match(html, /classList\.toggle\('theme-light', localStorage\.getItem\('theme'\) === 'light'\)/);
+    assert.match(html, /class="site-header__link" href="\/"/);
+  }
 });
 
 test('static pages request the current stylesheet version', () => {
