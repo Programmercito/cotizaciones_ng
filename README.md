@@ -34,7 +34,9 @@ npm run preview
   `npm run publish:docs`. El comando requiere que el JSON publicado ya exista.
 
 Las rutas del tablero son `/`, `/usd`, `/otros` y `/calculadora`. Las guías y
-otras páginas informativas están en `src/pages/` y conservan sus URL `.html`.
+otras páginas informativas están en `src/pages/` y usan URL sin `.html`, como
+`/guias/`. Las URL antiguas con `.html` llevan a las nuevas mediante una
+redirección HTML, ya que GitHub Pages no permite configurar redirecciones 301.
 Las páginas informativas usan `src/layouts/InfoPage.astro` y comparten la
 cabecera, el pie, la navegación y los colores del tablero. Conservan el tema
 claro u oscuro elegido en el inicio.
