@@ -1,0 +1,77 @@
+---
+const { analytics = false } = Astro.props;
+---
+
+<aside id="analytics-consent" class="consent-banner" data-analytics-page={analytics} aria-labelledby="consent-title" hidden>
+  <div>
+    <h2 id="consent-title">Preferencias de cookies</h2>
+    <p>¿Aceptás que Google Analytics y AdSense usen cookies para estadísticas y publicidad? Si rechazás, no cargaremos estos servicios.</p>
+    <p>Podés cambiar tu elección en cualquier momento. Más información en la <a href="/privacy-policy.html">política de privacidad</a>.</p>
+    <p class="consent-banner__error" role="alert" hidden>No se pudo guardar tu elección. Si ya activaste los servicios, borrá los datos del sitio en tu navegador y recargá la página.</p>
+  </div>
+  <div class="consent-banner__actions">
+    <button type="button" data-consent="denied">Rechazar</button>
+    <button type="button" data-consent="granted">Aceptar</button>
+  </div>
+</aside>
+
+<script>
+  import '../scripts/consent.js';
+</script>
+
+<style is:global>
+  .consent-banner[hidden], .consent-settings[hidden], .consent-banner__error[hidden] { display: none !important; }
+  .consent-banner {
+    position: fixed;
+    z-index: 1000;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(700px, calc(100% - 2rem));
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border-primary);
+    border-radius: 20px;
+    background: var(--bg-primary);
+    box-shadow: 0 12px 40px var(--shadow-primary);
+    color: var(--text-primary);
+    font-family: inherit;
+  }
+  .consent-banner h2 { margin: 0 0 0.5rem; color: var(--text-primary); font-size: 1rem; }
+  .consent-banner p { margin: 0.4rem 0 0; color: var(--text-secondary); font-size: 0.85rem; line-height: 1.5; }
+  .consent-banner a { color: var(--text-accent); text-decoration: underline; }
+  .consent-banner .consent-banner__error { color: var(--color-error); }
+  .consent-banner__actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+  .consent-banner__actions button {
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--border-accent);
+    border-radius: 10px;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .consent-settings {
+    margin: 0 0 0.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.77rem;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .consent-settings:hover { color: var(--text-accent); }
+  .consent-banner button:focus-visible, .consent-banner a:focus-visible, .consent-settings:focus-visible {
+    outline: 2px solid var(--text-accent);
+    outline-offset: 3px;
+  }
+  @media (max-width: 600px) {
+    .consent-banner { flex-direction: column; align-items: stretch; gap: 1rem; }
+    .consent-banner__actions button { flex: 1; }
+  }
+</style>

@@ -17,10 +17,11 @@
 
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿De dónde provienen los datos?","acceptedAnswer":{"@type":"Answer","text":"El dólar oficial, el oro, la plata, el euro y la UFV provienen de datos públicos del Banco Central de Bolivia (BCB). El precio del USDT proviene del mercado P2P de Binance."}},{"@type":"Question","name":"¿Cada cuánto se actualizan las cotizaciones?","acceptedAnswer":{"@type":"Answer","text":"El sitio consulta periódicamente los datos disponibles y muestra la fecha de cada cotización en su tarjeta. El pie indica la última actualización del USDT; los datos del BCB dependen de la publicación oficial."}},{"@type":"Question","name":"¿Cuál es la diferencia entre el dólar oficial y el USDT?","acceptedAnswer":{"@type":"Answer","text":"El dólar oficial es la tasa de referencia publicada por el BCB. El USDT es una criptomoneda estable diseñada para seguir al dólar que se negocia persona a persona; su precio en bolivianos depende de la oferta y la demanda. Ver guía completa."}},{"@type":"Question","name":"¿Qué es el spread de compra y venta?","acceptedAnswer":{"@type":"Answer","text":"En este sitio es la diferencia entre la tasa a la que comprás dólares o USDT y la tasa a la que los vendés. En P2P puede ser negativa si las cotizaciones se cruzan; revisá también comisiones y condiciones. Ver guía completa."}},{"@type":"Question","name":"¿Qué es la UFV?","acceptedAnswer":{"@type":"Answer","text":"La Unidad de Fomento de Vivienda es una unidad de cuenta cuyo valor se ajusta diariamente con la inflación. Se usa en créditos hipotecarios, alquileres y algunos contratos. Ver guía completa."}},{"@type":"Question","name":"¿Este sitio vende dólares o criptomonedas?","acceptedAnswer":{"@type":"Answer","text":"No. Somos un sitio exclusivamente informativo. No operamos compra ni venta de ningún activo ni ofrecemos asesoramiento financiero."}},{"@type":"Question","name":"¿Cómo uso la calculadora de conversión?","acceptedAnswer":{"@type":"Answer","text":"Elegí la moneda (dólar oficial o USDT), la dirección (USD a BOB o BOB a USD) y el lado de la operación (compra o venta), e ingresá el monto. Para convertir dólares a bolivianos usá la tasa de venta; para comprar dólares con bolivianos usá la tasa de compra."}},{"@type":"Question","name":"¿Puedo usar los datos en mi propio proyecto?","acceptedAnswer":{"@type":"Answer","text":"Los datos provienen de fuentes públicas (BCB y Binance P2P). Si los replicás, te pedimos citar la fuente. El diseño y el código del sitio son propiedad de devcito y no pueden copiarse sin autorización."}},{"@type":"Question","name":"¿Encontraste un error en los datos?","acceptedAnswer":{"@type":"Answer","text":"Escribinos a contact@dolarbolivia.org con el detalle (moneda, valor y hora) y lo revisamos. También podés usar la página de contacto."}}]}</script>
   
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9676834375313066" crossorigin="anonymous"></script>
+    <meta name="google-adsense-account" content="ca-pub-9676834375313066">
+    <script type="text/plain" data-consent-adsense async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9676834375313066" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="/assets/page.css?v=c69e5adddfcb">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/_astro/scrollbar.VjXZoM4x.css"></head>
+  <link rel="stylesheet" href="/_astro/scrollbar.3F_o0I2C.css"></head>
   <body>
     <div class="dashboard">
       <header class="header glass-panel site-header">
@@ -93,8 +94,23 @@
   <nav class="footer__legal" aria-label="Información legal">
   <a href="/">Inicio</a><span>&middot;</span><a href="/guias.html">Guías</a><span>&middot;</span><a href="/preguntas-frecuentes.html">Preguntas frecuentes</a><span>&middot;</span><a href="/contact.html">Contacto</a><span>&middot;</span><a href="/about.html">Sobre nosotros</a><span>&middot;</span><a href="/privacy-policy.html">Política de Privacidad</a><span>&middot;</span><a href="/terms-of-service.html">Términos y Condiciones</a>
 </nav>
+  <button class="consent-settings" type="button" aria-controls="analytics-consent" hidden>Preferencias de cookies</button>
   <p class="footer__credit">Hecho con <span class="footer__heart">❤️</span> por <a href="https://devcito.org" target="_blank" rel="noopener noreferrer" class="footer__brand-link">devcito</a></p>
 </footer>
     </div>
+    <aside id="analytics-consent" class="consent-banner" data-analytics-page="false" aria-labelledby="consent-title" hidden>
+  <div>
+    <h2 id="consent-title">Preferencias de cookies</h2>
+    <p>¿Aceptás que Google Analytics y AdSense usen cookies para estadísticas y publicidad? Si rechazás, no cargaremos estos servicios.</p>
+    <p>Podés cambiar tu elección en cualquier momento. Más información en la <a href="/privacy-policy.html">política de privacidad</a>.</p>
+    <p class="consent-banner__error" role="alert" hidden>No se pudo guardar tu elección. Si ya activaste los servicios, borrá los datos del sitio en tu navegador y recargá la página.</p>
+  </div>
+  <div class="consent-banner__actions">
+    <button type="button" data-consent="denied">Rechazar</button>
+    <button type="button" data-consent="granted">Aceptar</button>
+  </div>
+</aside>
+
+<script type="module">var e=`cookies-consent-v2`,t=`G-WG7WJG9NE3`,n=document.querySelector(`#analytics-consent`),r=document.querySelector(`.consent-settings`),i=n.querySelector(`.consent-banner__error`),a=n.dataset.analyticsPage===`true`,o=!1,s=!1;function c(){n.hidden=!1,i.hidden=!1}function l(){if(!a||o)return;o=!0,window.dataLayer=window.dataLayer||[];function e(){window.dataLayer.push(arguments)}e(`js`,new Date),e(`config`,t);let n=document.createElement(`script`);n.async=!0,n.src=`https://www.googletagmanager.com/gtag/js?id=${t}`,n.addEventListener(`error`,()=>console.error(`No se pudo cargar Google Analytics.`)),document.head.appendChild(n)}function u(){if(s)return;let e=document.querySelector(`[data-consent-adsense]`),t=document.createElement(`script`);t.async=!0,t.src=e.src,t.crossOrigin=`anonymous`,t.addEventListener(`error`,()=>console.error(`No se pudo cargar Google AdSense.`)),document.head.appendChild(t),s=!0}function d(e){e===`granted`?(n.hidden=!0,window[`ga-disable-${t}`]=!1,l(),u()):e===`denied`?(n.hidden=!0,(o||s)&&(window[`ga-disable-${t}`]=!0,window.location.reload())):o||s?(window[`ga-disable-${t}`]=!0,window.location.reload()):n.hidden=!1}r.hidden=!1,r.addEventListener(`click`,()=>{i.hidden=!0,n.hidden=!1,n.querySelector(`[data-consent="denied"]`).focus()}),n.querySelectorAll(`[data-consent]`).forEach(n=>{n.addEventListener(`click`,()=>{let r=n.dataset.consent;try{localStorage.setItem(e,r)}catch(e){console.error(`No se pudo guardar la preferencia de cookies.`,e),o&&(window[`ga-disable-${t}`]=!0),c();return}i.hidden=!0,d(r)})}),window.addEventListener(`storage`,t=>{(t.key===e||t.key===null)&&d(t.newValue)});try{d(localStorage.getItem(e))}catch(e){console.error(`No se pudo leer la preferencia de cookies.`,e),c()}</script>
   </body>
 </html>
