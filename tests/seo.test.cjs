@@ -38,12 +38,9 @@ test('sitemap lists each indexable page once with its canonical URL', () => {
   }
 });
 
-test('legacy HTML URLs redirect to their clean canonical pages', () => {
+test('no legacy HTML redirect stubs are published', () => {
   for (const page of infoPages()) {
-    const redirect = read('dist', ...`${page}.html`.split('/'));
-    assert.ok(redirect.includes(`<meta http-equiv="refresh" content="0;url=/${page}/">`), page);
-    assert.ok(redirect.includes(`<link rel="canonical" href="${origin}/${page}/">`), page);
-    assert.ok(redirect.includes(`<a href="/${page}/">`), page);
+    assert.equal(fs.existsSync(path.join(root, 'dist', ...`${page}.html`.split('/'))), false, page);
   }
 });
 

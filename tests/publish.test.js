@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -16,8 +16,12 @@ test('publication copies the site without overwriting the backend JSON', (t) => 
   writeFileSync(path.join(directory, 'dist', 'index.html'), 'Astro');
   writeFileSync(path.join(directory, 'dist', 'data.json'), 'development');
   writeFileSync(path.join(directory, 'docs', 'data.json'), 'backend');
+  writeFileSync(path.join(directory, 'docs', 'CNAME'), 'dolarbolivia.org');
+  writeFileSync(path.join(directory, 'docs', 'about.html'), 'stale redirect stub');
   const result = spawnSync(process.execPath, [script], { cwd: directory, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
   assert.equal(readFileSync(path.join(directory, 'docs', 'index.html'), 'utf8'), 'Astro');
   assert.equal(readFileSync(path.join(directory, 'docs', 'data.json'), 'utf8'), 'backend');
+  assert.equal(readFileSync(path.join(directory, 'docs', 'CNAME'), 'utf8'), 'dolarbolivia.org');
+  assert.equal(existsSync(path.join(directory, 'docs', 'about.html')), false);
 });
