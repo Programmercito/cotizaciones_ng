@@ -58,8 +58,7 @@ const structuredData = {
   <div class="container">
     <nav class="breadcrumbs"><a href="/">Inicio</a> · <a href="/guias/">Guías</a></nav>
     <h1>{data.title}</h1>
-    <p class="article-meta">Por el {data.author}{data.pubDate && <> · Publicado: <time datetime={pubDate}>{dateFormat.format(data.pubDate)}</time></>} · Actualizado: <time datetime={updatedDate}>{dateFormat.format(data.updatedDate)}</time> · Lectura: {data.readingMinutes} min</p>
-    <slot />
+    <p class="article-meta">Por el {data.author}{data.pubDate && <> · Publicado: <time datetime={pubDate}>{dateFormat.format(data.pubDate)}</time></>} · Actualizado: <time datetime={updatedDate}>{dateFormat.format(data.updatedDate)}</time> · Lectura: {data.readingMinutes} min</p><slot />
   </div>
 </InfoPage>
 
