@@ -15,3 +15,4 @@ await cp(source, destination, {
   recursive: true,
   filter: (file) => path.relative(source, file) !== 'data.json',
 });
+console.info('Sitio generado en docs; data.json del backend conservado.');

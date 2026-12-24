@@ -6,11 +6,11 @@
   "scripts": {
     "start": "astro dev --host",
     "dev": "astro dev --host",
-    "build": "astro build",
+    "build": "astro build && node scripts/publish-docs.mjs",
     "preview": "astro preview --host",
-    "publish:docs": "npm run build && node scripts/publish-docs.mjs",
-    "test": "npm run build && node --test",
-    "test:seo": "npm run build && node --test tests/seo.test.cjs"
+    "publish:docs": "pnpm run build",
+    "test": "pnpm run build && node --test",
+    "test:seo": "pnpm run build && node --test tests/seo.test.cjs"
   },
   "dependencies": {
     "astro": "^7.5.1",

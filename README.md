@@ -13,34 +13,36 @@ de sección se utiliza el menú lateral, sin un botón adicional de regreso en l
 
 ## Desarrollo
 
-Requiere Node.js 22.23.4 o superior y npm 9.6.5 o superior.
+Requiere Node.js 22.23.4 o superior y pnpm. No uses npm ni npx.
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 Abrí la dirección que muestra Astro, normalmente `http://localhost:4321/`.
 Si agregás la configuración de una colección con el servidor ya iniciado,
-reiniciá `npm run dev`. Las ediciones posteriores de sus artículos usan recarga automática.
+reiniciá `pnpm run dev`. Las ediciones posteriores de sus artículos usan recarga automática.
 Para compilar y ejecutar las pruebas:
 
 ```bash
-npm test
-npm run build
-npm run preview
+pnpm test
+pnpm run build
+pnpm run preview
 ```
 
 ## Datos y publicación
 
 - JavaScript consulta `/data.json` al abrir el sitio y cada 60 segundos.
   Ante un error reintenta cada 10 segundos hasta cinco veces.
-- En desarrollo y en `dist/` se usa el archivo de `public/data.json`.
+- En desarrollo y en la compilación intermedia `dist/` se usa `public/data.json`.
 - GitHub Pages publica `docs/`. El backend en Go actualiza
   `docs/data.json` independientemente; no lo reemplaces con el archivo de
   desarrollo.
-- Para actualizar el sitio publicado sin modificar `docs/data.json`, ejecutá
-  `npm run publish:docs`. El comando requiere que el JSON publicado ya exista.
+- `pnpm run build` genera el sitio final en `docs/`, sin modificar `docs/data.json`.
+  Usa `dist/` como paso intermedio para no borrar el JSON del backend al compilar.
+  El comando requiere que el JSON publicado ya exista.
+- `pnpm run publish:docs` se conserva como alias de `pnpm run build`.
 
 Las rutas del tablero son `/`, `/usd`, `/otros` y `/calculadora`. Las páginas
 informativas están en `src/pages/` y las guías en `src/content/guias/`.
@@ -53,7 +55,7 @@ claro u oscuro elegido en el inicio.
 Los metadatos de la portada están en `src/content/head.html`.
 `public/robots.txt` apunta al sitemap generado por `src/pages/sitemap.xml.ts`;
 las URL y fechas de las guías se obtienen de la colección.
-`npm run test:seo` comprueba las páginas y el build.
+`pnpm run test:seo` comprueba las páginas publicadas en `docs/` y el build.
 
 ## Publicar una guía en el blog
 
@@ -93,7 +95,7 @@ sin inventar una fecha de publicación.
 
 Las guías migradas combinan Markdown con HTML para conservar tablas, avisos,
 enlaces relacionados y las tarjetas de seguridad del celular.
-Ejecutá `npm test` antes de publicar y usá `npm run publish:docs` para generar
+Ejecutá `pnpm test` antes de publicar y usá `pnpm run build` para generar
 el sitio publicado sin reemplazar los datos del backend.
 
 El backend que produce las cotizaciones está en

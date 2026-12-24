@@ -7,6 +7,12 @@
 - Preserve all existing elements unless the user explicitly asks to remove or change them.
 - If the requested scope is ambiguous, ask one concise question before making a potentially destructive change.
 
+## Package Manager and Build
+
+- Use pnpm exclusively. Do not run npm or npx, including inside package scripts.
+- `pnpm run build` must leave the complete published site in `docs/`; `dist/` is only an intermediate build directory.
+- Preserve `docs/data.json`, which belongs to the backend. Do not point Astro's cleaning build directly at `docs/`.
+
 ## Consent and AdSense
 
 - Keep the AdSense integration: the site is applying to AdSense.

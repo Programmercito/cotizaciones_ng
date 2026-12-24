@@ -27,7 +27,7 @@ const menuLinks = [
 ];
 
 test('global menu keeps the complete categorized link catalog', () => {
-  const home = read('dist/index.html');
+  const home = read('docs/index.html');
   const panel = home.match(/<aside class="[^"]*site-menu__panel[^"]*"[^>]*>([\s\S]*?)<\/nav>/);
 
   assert.ok(panel, 'global menu panel');
@@ -45,7 +45,7 @@ test('global menu keeps the complete categorized link catalog', () => {
 });
 
 test('home menu does not move the quote controls or cards', () => {
-  const home = read('dist/index.html');
+  const home = read('docs/index.html');
   const header = home.indexOf('<header');
   const tabs = home.indexOf('aria-label="Navegación de secciones"');
   const usdCards = home.indexOf('id="usd-cards"');
@@ -61,20 +61,20 @@ test('home menu does not move the quote controls or cards', () => {
 });
 
 test('every published information page uses the same global menu and scam guide is indexed', () => {
-  const sitemap = read('dist/sitemap.xml');
+  const sitemap = read('docs/sitemap.xml');
   const guidePath = 'guias/como-evitar-estafas-bancarias';
   const pages = [...sitemap.matchAll(/<loc>https:\/\/dolarbolivia\.org\/([^<]*)<\/loc>/g)]
     .map((match) => match[1].replace(/\/$/, ''))
     .filter(Boolean);
 
   for (const page of pages) {
-    const html = read(`dist/${page}/index.html`);
+    const html = read(`docs/${page}/index.html`);
     assert.equal((html.match(/<button\b[^>]*\bdata-site-menu-toggle\b/g) || []).length, 1, page);
     assert.ok(html.includes('/guias/como-evitar-estafas-bancarias/'), page);
   }
 
   assert.ok(sitemap.includes('<lastmod>2026-12-24</lastmod>'));
-  const guide = read(`dist/${guidePath}/index.html`);
+  const guide = read(`docs/${guidePath}/index.html`);
   assert.match(guide, /<h1>Cómo evitar estafas bancarias y digitales en Bolivia<\/h1>/);
   assert.match(guide, /bloquealaestafa\.att\.gob\.bo/);
   assert.match(guide, /www\.asfi\.gob\.bo\/node\/1486/);
