@@ -1,5 +1,8 @@
 ---
 import InfoPage from '../layouts/InfoPage.astro';
+import { getGuides } from '../content/siteNavigation';
+const guides = await getGuides();
+const dateFormat = new Intl.DateTimeFormat('es-BO', { dateStyle: 'long', timeZone: 'UTC' });
 ---
 
 <InfoPage>
@@ -23,44 +26,27 @@ import InfoPage from '../layouts/InfoPage.astro';
   </p>
 
   <div class="guide-grid">
-    <a class="guide-card" href="/guias/dolar-oficial-vs-usdt/">
-      <strong>Dólar oficial vs USDT: cuál conviene y cuándo</strong>
-      <span>Las dos referencias del valor del dólar en Bolivia, sus usos y riesgos.</span>
-    </a>
-    <a class="guide-card" href="/guias/que-es-la-ufv/">
-      <strong>¿Qué es la UFV y cómo afecta tu crédito o alquiler?</strong>
-      <span>Por qué tus cuotas en bolivianos suben con la inflación.</span>
-    </a>
-    <a class="guide-card" href="/guias/historia-del-tipo-de-cambio-en-bolivia/">
-      <strong>Historia del tipo de cambio en Bolivia</strong>
-      <span>De la hiperinflación de los 80 a la brecha cambiaria actual.</span>
-    </a>
-    <a class="guide-card" href="/guias/mercado-paralelo-del-dolar/">
-      <strong>El mercado paralelo del dólar</strong>
-      <span>Por qué existe, cómo se forma su precio y qué indica la brecha.</span>
-    </a>
-    <a class="guide-card" href="/guias/que-es-usdt-y-sus-riesgos/">
-      <strong>¿Qué es el USDT y qué riesgos tiene?</strong>
-      <span>Stablecoins, paridad con el dólar, P2P y buenas prácticas de seguridad.</span>
-    </a>
-    <a class="guide-card" href="/guias/como-leer-el-spread-compra-venta/">
-      <strong>Cómo leer el spread de compra y venta</strong>
-      <span>El costo oculto de cambiar dinero y cómo usarlo como señal.</span>
-    </a>
-    <a class="guide-card" href="/guias/oro-vs-dolares-para-ahorrar/">
-      <strong>Oro vs dólares para ahorrar</strong>
-      <span>Qué problema resuelve cada activo y errores comunes al comprar oro.</span>
-    </a>
-    <a class="guide-card" href="/guias/ahorrar-en-bolivianos/">
-      <strong>Ahorrar en bolivianos: cuándo tiene sentido</strong>
-      <span>Fondo de emergencia, DPF y cómo combinar BOB con dólares y oro.</span>
-    </a>
+    {guides.map(({ id, data }) => (
+      <a class="guide-card" href={`/guias/${id}/`}>
+        <strong>{data.indexTitle ?? data.title}</strong>
+        <span>{data.summary}</span>
+        <span class="guide-card__meta">{data.category} · Actualizado: <time datetime={data.updatedDate.toISOString().slice(0, 10)}>{dateFormat.format(data.updatedDate)}</time></span>
+      </a>
+    ))}
   </div>
 
   <div class="disclaimer">
     Todo el contenido de estas guías es informativo y no constituye asesoramiento financiero ni de inversión.
   </div>
 
-  <a class="back" href="/">← Volver al inicio</a>
 </div>
 </InfoPage>
+
+<style is:global>
+  .guide-card .guide-card__meta {
+    display: block;
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+</style>

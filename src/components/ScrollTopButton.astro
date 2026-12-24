@@ -1,0 +1,26 @@
+<button class="scroll-top-btn" id="scroll-top" type="button" aria-label="Volver arriba" aria-hidden="true" tabindex="-1">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M18 15l-6-6-6 6"></path>
+  </svg>
+</button>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.scroll-top-btn').forEach((button) => {
+    const updateVisibility = () => {
+      const visible = window.scrollY > 200;
+      button.classList.toggle('scroll-top-btn--visible', visible);
+      if (!visible && document.activeElement === button) button.blur();
+      button.setAttribute('aria-hidden', String(!visible));
+      button.tabIndex = visible ? 0 : -1;
+    };
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    window.addEventListener('pageshow', updateVisibility);
+    button.addEventListener('click', () => {
+      window.scrollTo({
+        top: 0,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      });
+    });
+    updateVisibility();
+  });
+</script>

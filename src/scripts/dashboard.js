@@ -242,8 +242,6 @@ $('#calculator-amount').addEventListener('input', (event) => {
   state.amount = Number.isFinite(amount) ? amount : 0;
   renderCalculator();
 });
-window.addEventListener('scroll', () => $('#scroll-top').classList.toggle('scroll-top-btn--visible', window.scrollY > 200), { passive: true });
-$('#scroll-top').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 document.querySelectorAll('[data-share]').forEach((button) => button.addEventListener('click', () => {
   let text = 'Cotizaciones Bolivia\n----------------------------\n';
   for (const currency of currencies) {

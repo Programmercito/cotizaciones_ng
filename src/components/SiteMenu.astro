@@ -1,0 +1,313 @@
+---
+import { getNavigationGroups } from '../content/siteNavigation';
+import BrandIcon from './BrandIcon.astro';
+const navigationGroups = await getNavigationGroups();
+---
+
+<div class="site-menu" data-site-menu>
+  <button class="site-menu__toggle" type="button" aria-label="Menú" aria-expanded="false" aria-controls="site-menu-panel" data-site-menu-toggle>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+      <path d="M4 6h16M4 12h16M4 18h11"></path>
+    </svg>
+  </button>
+  <button class="site-menu__backdrop" type="button" aria-label="Cerrar menú" tabindex="-1" hidden data-site-menu-backdrop></button>
+  <aside class="site-menu__panel" id="site-menu-panel" aria-label="Menú del sitio" hidden data-site-menu-panel>
+    <div class="site-menu__heading">
+      <a class="site-menu__brand" href="/">
+        <span class="site-menu__brand-icon" aria-hidden="true">
+          <BrandIcon size={24} />
+        </span>
+        <span>Cotizaciones <strong>Bolivia</strong></span>
+      </a>
+      <button class="site-menu__close" type="button" aria-label="Cerrar menú" data-site-menu-close>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <nav class="site-menu__navigation" aria-label="Menú principal del sitio">
+      {navigationGroups.map((group, index) => (
+        <details class="site-menu__group" open={index < 2}>
+          <summary>
+            <span>{group.label}</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+          </summary>
+          <ul>
+            {group.links.map((link) => (
+              <li><a href={link.href}>{link.label}</a></li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </nav>
+  </aside>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-site-menu]');
+  const toggle = root?.querySelector<HTMLButtonElement>('[data-site-menu-toggle]');
+  const panel = root?.querySelector<HTMLElement>('[data-site-menu-panel]');
+  const backdrop = root?.querySelector<HTMLButtonElement>('[data-site-menu-backdrop]');
+  const closeButton = panel?.querySelector<HTMLButtonElement>('[data-site-menu-close]');
+
+  if (toggle && panel && backdrop && closeButton) {
+    // Keep the fixed sidebar outside the glass header's clipping and filter context.
+    document.body.append(backdrop, panel);
+    const setOpen = (open: boolean, restoreFocus = false) => {
+      panel.hidden = !open;
+      backdrop.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      document.documentElement.classList.toggle('site-menu-is-open', open);
+      if (restoreFocus) toggle.focus();
+    };
+    toggle.addEventListener('click', () => {
+      setOpen(panel.hidden);
+      if (!panel.hidden) closeButton.focus();
+    });
+    closeButton.addEventListener('click', () => setOpen(false, true));
+    backdrop.addEventListener('click', () => setOpen(false, true));
+    document.addEventListener('keydown', (event) => {
+      if (panel.hidden) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpen(false, true);
+      } else if (event.key === 'Tab') {
+        const focusable = [...panel.querySelectorAll<HTMLElement>('a, button, summary')]
+          .filter((element) => element.getClientRects().length > 0);
+        const first = focusable[0];
+        const last = focusable.at(-1);
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
+    });
+    const markCurrent = () => {
+      const currentPath = location.pathname.replace(/\/+$/, '') || '/';
+      panel.querySelectorAll<HTMLAnchorElement>('nav a').forEach((link) => {
+        const linkPath = new URL(link.href).pathname.replace(/\/+$/, '') || '/';
+        if (linkPath === currentPath) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    window.addEventListener('popstate', markCurrent);
+    setOpen(false);
+    markCurrent();
+  }
+</script>
+
+<style>
+  :global(.header.glass-panel) {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 1rem;
+  }
+
+  :global(.header.glass-panel.site-header) {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  :global(.header .header__left),
+  :global(.header .header__left > div) {
+    min-width: 0;
+  }
+
+  :global(.header .header__logo) {
+    flex-shrink: 0;
+  }
+
+  .site-menu__toggle,
+  .site-menu__close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--text-accent);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-primary);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  .site-menu__toggle:hover,
+  .site-menu__close:hover {
+    border-color: var(--text-accent);
+  }
+
+  .site-menu__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    padding: 0;
+    border: 0;
+    background: rgb(2 6 23 / 50%);
+  }
+
+  .site-menu__panel {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    width: min(320px, 90vw);
+    height: 100dvh;
+    box-sizing: border-box;
+    color: var(--text-primary);
+    background: var(--global-bg);
+    border-right: 1px solid var(--border-primary);
+    box-shadow: 12px 0 48px rgb(0 0 0 / 15%);
+    font-family: inherit;
+  }
+
+  .site-menu__panel[hidden],
+  .site-menu__backdrop[hidden] {
+    display: none;
+  }
+
+  .site-menu__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    gap: 0.6rem;
+    min-height: 84px;
+    padding: 1rem;
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--border-primary);
+  }
+
+  .site-menu__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    line-height: 1.35;
+    font-weight: 750;
+    text-decoration: none;
+  }
+
+  .site-menu__brand strong {
+    display: block;
+    color: var(--text-accent);
+    font-weight: inherit;
+  }
+
+  .site-menu__brand-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    color: var(--text-accent);
+    border: 1px solid var(--border-accent);
+    border-radius: 12px;
+    background: var(--bg-tertiary);
+  }
+
+  .site-menu__navigation {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.75rem;
+  }
+
+  .site-menu__group {
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-primary);
+  }
+
+  .site-menu__group:last-child {
+    border-bottom: 0;
+  }
+
+  .site-menu__group summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    gap: 0.5rem;
+    padding: 0 0.65rem;
+    color: var(--text-muted);
+    font-size: 0.69rem;
+    font-weight: 750;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .site-menu__group summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .site-menu__group[open] summary svg {
+    rotate: 180deg;
+  }
+
+  .site-menu__group ul {
+    display: grid;
+    gap: 3px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .site-menu__group li {
+    padding: 0;
+    margin: 0;
+  }
+
+  .site-menu__group a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.6rem 0.8rem;
+    box-sizing: border-box;
+    color: var(--text-secondary);
+    border-left: 3px solid transparent;
+    border-radius: 8px;
+    font-size: 0.83rem;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  .site-menu__group a:hover,
+  .site-menu__group a[aria-current="page"] {
+    color: var(--text-accent);
+    background: var(--bg-tertiary);
+  }
+
+  .site-menu__group a[aria-current="page"] {
+    border-left-color: var(--text-accent);
+    font-weight: 700;
+  }
+
+  .site-menu__panel :is(a, button, summary):focus-visible,
+  .site-menu__toggle:focus-visible {
+    outline: 2px solid var(--text-accent);
+    outline-offset: -2px;
+  }
+
+  :global(html.site-menu-is-open) {
+    overflow: hidden;
+  }
+
+  @media (max-width: 768px) {
+    :global(.header.glass-panel) {
+      grid-template-columns: 44px minmax(0, 1fr);
+      align-items: start;
+      gap: 0.65rem;
+    }
+
+    :global(.header .header__right) {
+      grid-column: 2;
+      justify-self: end;
+      justify-content: flex-end;
+    }
+  }
+</style>

@@ -1,18 +1,10 @@
 ---
+import { footerLinks } from '../content/siteNavigation';
 const { dashboard = false } = Astro.props;
-const links = [
-  { href: '/', label: 'Inicio' },
-  { href: '/guias/', label: 'Guías' },
-  { href: '/preguntas-frecuentes/', label: 'Preguntas frecuentes' },
-  { href: '/contact/', label: 'Contacto' },
-  { href: '/about/', label: 'Sobre nosotros' },
-  { href: '/privacy-policy/', label: 'Política de Privacidad' },
-  { href: '/terms-of-service/', label: 'Términos y Condiciones' },
-];
 ---
 
 <nav class={dashboard ? 'footer__legal' : 'site-nav'} aria-label={dashboard ? 'Información legal' : 'Navegación del sitio'}>
-  {links.map(({ href, label }, index) => (
+  {footerLinks.map(({ href, label }, index) => (
     <>{dashboard && index > 0 && <span>&middot;</span>}<a href={href}>{label}</a></>
   ))}
 </nav>

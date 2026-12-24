@@ -2,6 +2,7 @@
 import DashboardHeader from '../components/DashboardHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import AnalyticsConsent from '../components/AnalyticsConsent.astro';
+import ScrollTopButton from '../components/ScrollTopButton.astro';
 import '../styles/dashboard.scss';
 import '../styles/scrollbar.scss';
 ---
@@ -23,6 +24,7 @@ import '../styles/scrollbar.scss';
       <DashboardHeader info />
       <slot />
       <SiteFooter />
+      <ScrollTopButton />
     </div>
     <AnalyticsConsent />
   </body>

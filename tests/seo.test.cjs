@@ -7,7 +7,7 @@ const crypto = require('node:crypto');
 const root = path.join(__dirname, '..');
 const origin = 'https://dolarbolivia.org';
 const read = (...parts) => fs.readFileSync(path.join(root, ...parts), 'utf8');
-const infoPages = () => [...read('public', 'sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)]
+const infoPages = () => [...read('dist', 'sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)]
   .map((match) => new URL(match[1]).pathname.slice(1).replace(/\/$/, ''))
   .filter(Boolean);
 const readInfo = (page) => read('dist', ...page.split('/'), 'index.html');
@@ -16,7 +16,7 @@ const guideNames = () => infoPages()
   .map((name) => name.slice('guias/'.length));
 
 test('sitemap lists each indexable page once with its canonical URL', () => {
-  const sitemap = read('public', 'sitemap.xml');
+  const sitemap = read('dist', 'sitemap.xml');
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   const pages = fs.readdirSync(path.join(root, 'dist'), { recursive: true })
     .filter((name) => path.basename(name) === 'index.html' && name !== 'index.html')
@@ -45,7 +45,7 @@ test('no legacy HTML redirect stubs are published', () => {
 });
 
 test('every page has consistent navigation and sitemap pages are reachable from home', () => {
-  const paths = [...read('public', 'sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)]
+  const paths = [...read('dist', 'sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map((match) => new URL(match[1]).pathname);
   const menuPaths = [
     '/', '/guias/', '/preguntas-frecuentes/', '/contact/',
@@ -105,7 +105,18 @@ test('information pages share the dashboard branding and saved theme', () => {
       assert.ok(html.includes(`class="${shared}"`), `${page}: ${shared}`);
     }
     assert.match(html, /classList\.toggle\('theme-light', localStorage\.getItem\('theme'\) === 'light'\)/);
-    assert.match(html, /class="site-header__link" href="\/"/);
+    assert.match(html, /class="header__left" href="\/" aria-label="Cotizaciones Bolivia, inicio"/);
+    assert.doesNotMatch(html, /class="site-header__link"|Ver cotizaciones/);
+  }
+});
+
+test('all pages share the scroll-to-top button instead of an inline return-home link', () => {
+  const pages = ['', 'usd', 'otros', 'calculadora', ...infoPages()];
+  for (const page of pages) {
+    const html = page ? readInfo(page) : read('dist', 'index.html');
+    assert.doesNotMatch(html, /Volver al inicio|class="back"/, page || '/');
+    assert.equal((html.match(/<button\b[^>]*\bid="scroll-top"/g) || []).length, 1, page || '/');
+    assert.match(html, /<button\b[^>]*aria-label="Volver arriba"[^>]*tabindex="-1"/, page || '/');
   }
 });
 
@@ -195,12 +206,39 @@ test('guide structured data matches the visible article and navigation', () => {
     assert.equal(article.author.url, `${origin}/about/`, name);
     assert.match(article.dateModified, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(html.includes(`<time datetime="${article.dateModified}">`), name);
-    assert.ok(read('public', 'sitemap.xml').includes(`<loc>${origin}/guias/${name}/</loc><lastmod>${article.dateModified}</lastmod>`), name);
+    assert.ok(read('dist', 'sitemap.xml').includes(`<loc>${origin}/guias/${name}/</loc><lastmod>${article.dateModified}</lastmod>`), name);
     assert.deepEqual(breadcrumb.itemListElement.map((item) => item.position), [1, 2, 3], name);
     assert.deepEqual(breadcrumb.itemListElement.map((item) => item.name), ['Inicio', 'Guías', title], name);
     assert.equal(breadcrumb.itemListElement[0].item, `${origin}/`, name);
     assert.equal(breadcrumb.itemListElement[1].item, `${origin}/guias/`, name);
     assert.match(html, /<nav class="breadcrumbs"><a href="\/">Inicio<\/a> · <a href="\/guias\/">Guías<\/a><\/nav>/);
+  }
+});
+
+test('Markdown blog entries generate articles, index cards, menu links and sitemap entries', () => {
+  const names = fs.readdirSync(path.join(root, 'src', 'content', 'guias'), { recursive: true })
+    .filter((name) => name.endsWith('.md'))
+    .map((name) => name.slice(0, -3).split(path.sep).join('/'));
+  assert.ok(names.length > 0);
+  assert.deepEqual(new Set(guideNames()), new Set(names));
+  const index = readInfo('guias');
+  const cards = new Map([...index.matchAll(/<a class="guide-card" href="([^"]+)">([\s\S]*?)<\/a>/g)]
+    .map((match) => [match[1], match[2]]));
+  assert.equal(cards.size, names.length);
+  const home = read('dist', 'index.html');
+  const menu = home.match(/<aside\b[\s\S]*?<\/aside>/)[0];
+  for (const name of names) {
+    const href = `/guias/${name}/`;
+    const html = readInfo(`guias/${name}`);
+    const article = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
+      ['@graph'].find((item) => item['@type'] === 'Article');
+    assert.match(html, /<h2\b/);
+    assert.ok(menu.includes(`href="${href}"`), name);
+    const card = cards.get(href);
+    assert.ok(card, name);
+    assert.equal(typeof article.articleSection, 'string', name);
+    assert.ok(card.includes(article.articleSection), name);
+    assert.ok(card.includes(`<time datetime="${article.dateModified}">`), name);
   }
 });
 
@@ -243,7 +281,7 @@ test('every published HTML page retains the gated AdSense loader and verificatio
 });
 
 test('built SEO files match their sources and the home bundle exists', () => {
-  assert.equal(read('dist', 'sitemap.xml'), read('public', 'sitemap.xml'));
+  assert.equal(read('dist', 'robots.txt'), read('public', 'robots.txt'));
   assert.equal(read('dist', 'ads.txt'), read('public', 'ads.txt'));
   for (const page of infoPages()) assert.ok(fs.existsSync(path.join(root, 'dist', ...page.split('/'), 'index.html')), page);
   const published = read('dist', 'index.html');
