@@ -4,7 +4,8 @@ import { footerLinks, getGuides } from '../content/siteNavigation';
 export const GET: APIRoute = async ({ site }) => {
   const guides = await getGuides();
   const pages = [
-    ...footerLinks.map(({ href }) => ({ href, lastmod: undefined })),
+    ...[...footerLinks.map(({ href }) => href), '/usd/', '/otros/', '/calculadora/']
+      .map((href) => ({ href, lastmod: undefined })),
     ...guides.map(({ id, data }) => ({
       href: `/guias/${id}/`,
       lastmod: data.updatedDate.toISOString().slice(0, 10),

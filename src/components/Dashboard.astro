@@ -15,11 +15,35 @@ import '../styles/dashboard.scss';
 import '../styles/intro.scss';
 import '../styles/recomendaciones.scss';
 import '../styles/otros.scss';
+
+const sections: Record<string, { title: string; description: string }> = {
+  usd: {
+    title: 'Dólar oficial y USDT en Bolivia hoy | Cotizaciones Bolivia',
+    description: 'Compará el dólar oficial del BCB y el USDT en bolivianos: compra, venta, gráficos históricos y cuál conviene hoy en Bolivia.',
+  },
+  otros: {
+    title: 'Oro, plata, euro y UFV en Bolivia hoy | Cotizaciones Bolivia',
+    description: 'Cotización de oro, plata, euro y UFV para Bolivia, con datos del BCB, variación diaria y gráficos históricos.',
+  },
+  calculadora: {
+    title: 'Calculadora de dólares a bolivianos | Cotizaciones Bolivia',
+    description: 'Convertí USD a BOB y bolivianos a dólares con la tasa oficial o USDT, en compra o venta.',
+  },
+};
+
+const slug = Astro.url.pathname.replaceAll('/', '');
+const section = sections[slug];
+const pageHead = section
+  ? head
+      .replaceAll('Dólar Bolivia hoy | Cotizaciones Bolivia: USDT y BOB', section.title)
+      .replace(/(<meta (?:name="description"|property="og:description"|name="twitter:description")\s+content=")[^"]*/g, `$1${section.description}`)
+      .replace(/(<link rel="canonical" href="|<meta property="og:url" content=")[^"]*/g, `$1https://dolarbolivia.org/${slug}/`)
+  : head;
 ---
 
 <!doctype html>
 <html lang="es">
-  <head><Fragment set:html={head} /></head>
+  <head><Fragment set:html={pageHead} /></head>
   <body>
     <div class="app-root">
       <div class="bg-orbs" aria-hidden="true"><div class="orb orb--1"></div><div class="orb orb--2"></div><div class="orb orb--3"></div><div class="orb orb--4"></div></div>

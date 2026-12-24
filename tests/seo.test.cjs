@@ -7,9 +7,10 @@ const crypto = require('node:crypto');
 const root = path.join(__dirname, '..');
 const origin = 'https://dolarbolivia.org';
 const read = (...parts) => fs.readFileSync(path.join(root, ...parts), 'utf8');
+const sections = ['usd', 'otros', 'calculadora'];
 const infoPages = () => [...read('docs', 'sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)]
   .map((match) => new URL(match[1]).pathname.slice(1).replace(/\/$/, ''))
-  .filter(Boolean);
+  .filter((name) => name && !sections.includes(name));
 const readInfo = (page) => read('docs', ...page.split('/'), 'index.html');
 const guideNames = () => infoPages()
   .filter((name) => name.startsWith('guias/'))
@@ -30,7 +31,6 @@ test('sitemap lists each indexable page once with its canonical URL', () => {
   const pages = fs.readdirSync(path.join(root, 'docs'), { recursive: true })
     .filter((name) => path.basename(name) === 'index.html' && name !== 'index.html')
     .map((name) => path.dirname(name).split(path.sep).join('/'))
-    .filter((name) => !['usd', 'otros', 'calculadora'].includes(name))
     .map((name) => `${origin}/${name}/`);
 
   assert.deepEqual(new Set(urls), new Set([`${origin}/`, ...pages]));
@@ -54,8 +54,7 @@ test('no legacy HTML redirect stubs are published', () => {
 });
 
 test('every page has consistent navigation and sitemap pages are reachable from home', () => {
-  const paths = [...read('docs', 'sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)]
-    .map((match) => new URL(match[1]).pathname);
+  const paths = ['/', ...infoPages().map((page) => `/${page}/`)];
   const menuPaths = [
     '/', '/guias/', '/preguntas-frecuentes/', '/contact/',
     '/about/', '/privacy-policy/', '/terms-of-service/',
@@ -172,6 +171,15 @@ test('Astro home page renders the dashboard and valid site metadata', () => {
   const graph = JSON.parse(json)['@graph'];
   assert.ok(graph.some((item) => item['@type'] === 'WebSite' && item.url === `${origin}/`));
   assert.ok(graph.some((item) => item['@type'] === 'WebApplication' && item.url === `${origin}/`));
+});
+
+test('dashboard sections have their own title and description', () => {
+  const meta = ['', ...sections].map((page) => {
+    const html = read('docs', page, 'index.html');
+    return [html.match(/<title>([^<]+)<\/title>/)[1], html.match(/<meta name="description"\s+content="([^"]+)"/)[1]];
+  });
+  assert.equal(new Set(meta.map(([title]) => title)).size, meta.length);
+  assert.equal(new Set(meta.map(([, description]) => description)).size, meta.length);
 });
 
 test('guides have a share image and a large social card', () => {
