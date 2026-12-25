@@ -178,6 +178,13 @@
         </header>
 
         <div class="loading glass-panel" id="loading"><div class="loading__ring"><div></div><div></div><div></div><div></div></div><p>Cargando cotizaciones...</p></div>
+        <noscript>
+          <style>#loading { display: none; }</style>
+          <div class="glass-panel" style="padding: 1.25rem; text-align: center">
+            <p>USDT: Bs 0</p><p>Dólar oficial: Bs 0</p>
+            <p>Activá JavaScript para ver las cotizaciones actuales.</p>
+          </div>
+        </noscript>
         <div class="error-card glass-panel" id="error" role="alert" hidden><p>Error al cargar las cotizaciones. Reintentando...</p></div>
         <div id="content" hidden>
           <nav class="section-tabs glass-panel" aria-label="Navegación de secciones">
