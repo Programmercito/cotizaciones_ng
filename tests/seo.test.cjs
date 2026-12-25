@@ -177,6 +177,24 @@ test('dashboard sections have their own title and description', () => {
   assert.equal(new Set(meta.map(([, description]) => description)).size, meta.length);
 });
 
+test('every page carries the financial notice once', () => {
+  for (const page of ['', ...sections, ...infoPages()]) {
+    const html = page ? readInfo(page) : read('docs', 'index.html');
+    assert.equal(html.match(/class="financial-notice/g)?.length, 1, page || '/');
+  }
+});
+
+test('quote pages warn below the content, and guides end with a disclaimer and author bio', () => {
+  for (const page of ['', ...sections]) {
+    const html = read('docs', page, 'index.html');
+    assert.ok(html.indexOf('class="financial-notice') > html.indexOf('id="content"'), page || '/');
+  }
+  for (const name of guideNames()) {
+    const html = readInfo(`guias/${name}`);
+    assert.match(html, /class="disclaimer"[\s\S]*?class="author-bio"/, name);
+  }
+});
+
 test('guides have a share image and a large social card', () => {
   for (const name of guideNames()) {
     const html = readInfo(`guias/${name}`);

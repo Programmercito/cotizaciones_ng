@@ -1,5 +1,6 @@
 ---
 import InfoPage from '../layouts/InfoPage.astro';
+import FinancialNotice from '../components/FinancialNotice.astro';
 import { getGuides } from '../content/siteNavigation';
 const guides = await getGuides();
 const dateFormat = new Intl.DateTimeFormat('es-BO', { dateStyle: 'long', timeZone: 'UTC' });
@@ -38,6 +39,7 @@ const dateFormat = new Intl.DateTimeFormat('es-BO', { dateStyle: 'long', timeZon
   <div class="disclaimer">
     Todo el contenido de estas guías es informativo y no constituye asesoramiento financiero ni de inversión.
   </div>
+  <FinancialNotice />
 
 </div>
 </InfoPage>

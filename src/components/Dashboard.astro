@@ -9,6 +9,7 @@ import Calculator from './Calculator.astro';
 import SiteFooter from './SiteFooter.astro';
 import AnalyticsConsent from './AnalyticsConsent.astro';
 import GoogleTags from './GoogleTags.astro';
+import FinancialNotice from './FinancialNotice.astro';
 import ScrollTopButton from './ScrollTopButton.astro';
 import '../styles.scss';
 import '../styles/scrollbar.scss';
@@ -57,6 +58,7 @@ const pageHead = section
           <style>#loading { display: none; }</style>
           <div class="glass-panel" style="padding: 1.25rem; text-align: center">
             {(slug === 'otros' ? ['Oro', 'Plata', 'Euro', 'UFV'] : ['USDT', 'Dólar oficial']).map((name) => <p>{name}: Bs 0</p>)}
+            <p>Cotizaciones informativas: no constituyen asesoramiento financiero.</p>
             <p>Activá JavaScript para ver las cotizaciones actuales.</p>
           </div>
         </noscript>
@@ -65,9 +67,10 @@ const pageHead = section
           <SectionTabs />
           <Calculator />
           <div id="usd-cards" class="currency-cards currency-cards--3"></div>
+          <div id="other-cards" class="currency-cards currency-cards--4"></div>
+          <FinancialNotice />
           <div id="recommendations" hidden set:html={recomendaciones}></div>
           <div id="usd-charts"></div><div id="usd-stats"></div>
-          <div id="other-cards" class="currency-cards currency-cards--4"></div>
           <div id="other-recommendations" hidden set:html={otros}></div>
           <div id="other-charts"></div><div id="other-stats"></div>
           <div id="intro" hidden set:html={intro}></div>

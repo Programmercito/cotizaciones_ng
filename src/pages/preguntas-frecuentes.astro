@@ -1,5 +1,6 @@
 ---
 import InfoPage from '../layouts/InfoPage.astro';
+import FinancialNotice from '../components/FinancialNotice.astro';
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -143,6 +144,7 @@ const structuredData = {
     <h3>¿Encontraste un error en los datos?</h3>
     <p>Escribinos a <a href="mailto:contact@dolarbolivia.org">contact&#64;dolarbolivia.org</a> con el detalle (moneda, valor y hora) y lo revisamos. También podés usar la <a href="/contact/">página de contacto</a>.</p>
   </div>
+  <FinancialNotice />
 
 </div>
 </InfoPage>

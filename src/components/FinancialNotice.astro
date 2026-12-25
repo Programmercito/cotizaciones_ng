@@ -1,0 +1,30 @@
+<aside class="financial-notice glass-panel" role="note">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" />
+  </svg>
+  <span>
+    <strong>Aviso financiero:</strong> las cotizaciones y comparaciones son solo informativas y no constituyen
+    asesoramiento financiero. Verificá los valores antes de operar.
+  </span>
+</aside>
+
+<style>
+  .financial-notice {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1rem 0 0;
+    padding: 0.75rem 1rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    text-align: left;
+  }
+  /* 16px arriba y abajo: las tarjetas ya dejan 28px y el contenedor vacío no debe sumar */
+  :global(#content .currency-cards:empty) { display: none; }
+  :global(#content) .financial-notice { margin: -0.75rem 0 1rem; }
+  :global(#content :is(#recommendations, #other-recommendations, #intro) > :first-child) { margin-top: 0; }
+  .financial-notice svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; color: var(--text-accent); }
+  .financial-notice strong { color: var(--text-primary); }
+</style>
+
