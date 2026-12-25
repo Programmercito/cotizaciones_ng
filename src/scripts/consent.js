@@ -60,7 +60,8 @@ function applyChoice(choice) {
   }
 }
 
-settings.hidden = false;
+const askConsent = banner.dataset.askConsent === 'true';
+
 settings.addEventListener('click', () => {
   error.hidden = true;
   banner.hidden = false;
@@ -85,13 +86,16 @@ banner.querySelectorAll('[data-consent]').forEach((button) => {
   });
 });
 
-window.addEventListener('storage', (event) => {
-  if (event.key === key || event.key === null) applyChoice(event.newValue);
-});
+if (askConsent) {
+  settings.hidden = false;
+  window.addEventListener('storage', (event) => {
+    if (event.key === key || event.key === null) applyChoice(event.newValue);
+  });
 
-try {
-  applyChoice(localStorage.getItem(key));
-} catch (storageError) {
-  console.error('No se pudo leer la preferencia de cookies.', storageError);
-  showError();
+  try {
+    applyChoice(localStorage.getItem(key));
+  } catch (storageError) {
+    console.error('No se pudo leer la preferencia de cookies.', storageError);
+    showError();
+  }
 }

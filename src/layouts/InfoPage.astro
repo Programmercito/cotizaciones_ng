@@ -2,6 +2,7 @@
 import DashboardHeader from '../components/DashboardHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import AnalyticsConsent from '../components/AnalyticsConsent.astro';
+import GoogleTags from '../components/GoogleTags.astro';
 import ScrollTopButton from '../components/ScrollTopButton.astro';
 import '../styles/dashboard.scss';
 import '../styles/scrollbar.scss';
@@ -15,7 +16,7 @@ import '../styles/scrollbar.scss';
     <script is:inline>document.documentElement.classList.toggle('theme-light', localStorage.getItem('theme') === 'light');</script>
     <slot name="head" />
     <meta name="google-adsense-account" content="ca-pub-9676834375313066">
-    <script is:inline type="text/plain" data-consent-adsense async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9676834375313066" crossorigin="anonymous"></script>
+    <GoogleTags />
     <link rel="stylesheet" href="/assets/page.css?v=c69e5adddfcb">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   </head>

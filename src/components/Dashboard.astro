@@ -8,6 +8,7 @@ import SectionTabs from './SectionTabs.astro';
 import Calculator from './Calculator.astro';
 import SiteFooter from './SiteFooter.astro';
 import AnalyticsConsent from './AnalyticsConsent.astro';
+import GoogleTags from './GoogleTags.astro';
 import ScrollTopButton from './ScrollTopButton.astro';
 import '../styles.scss';
 import '../styles/scrollbar.scss';
@@ -43,7 +44,7 @@ const pageHead = section
 
 <!doctype html>
 <html lang="es">
-  <head><Fragment set:html={pageHead} /></head>
+  <head><Fragment set:html={pageHead} /><GoogleTags /></head>
   <body>
     <div class="app-root">
       <div class="bg-orbs" aria-hidden="true"><div class="orb orb--1"></div><div class="orb orb--2"></div><div class="orb orb--3"></div><div class="orb orb--4"></div></div>

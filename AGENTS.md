@@ -16,6 +16,7 @@
 ## Consent and AdSense
 
 - Keep the AdSense integration: the site is applying to AdSense.
-- Load Google Analytics and AdSense only after the visitor accepts; rejection must prevent both from loading. Preserve the ability to change that choice.
+- The consent banner is turned off by the owner's choice (`askConsent` in `src/consent-config.js`): Google Analytics and AdSense load for every visitor.
+- Keep the banner code. When `askConsent` is true, load both only after the visitor accepts and preserve the ability to change that choice.
 - Do not reuse consent previously granted only for Analytics as consent for advertising.
 - For personalized ads in the EEA, UK, or Switzerland, Google requires a certified CMP integrated with the IAB TCF. The site's own banner is not a substitute.

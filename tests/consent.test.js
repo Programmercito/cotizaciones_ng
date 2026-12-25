@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 const script = readFileSync(new URL('../src/scripts/consent.js', import.meta.url), 'utf8');
 
-function setup({ choice = null, legacyChoice = null, analyticsPage = true, storageFails = false } = {}) {
+function setup({ choice = null, legacyChoice = null, analyticsPage = true, storageFails = false, askConsent = true } = {}) {
   const listeners = {};
   const buttons = Object.fromEntries(['granted', 'denied'].map((value) => [value, {
     dataset: { consent: value },
@@ -15,7 +15,7 @@ function setup({ choice = null, legacyChoice = null, analyticsPage = true, stora
   const error = { hidden: true };
   const banner = {
     hidden: true,
-    dataset: { analyticsPage: String(analyticsPage) },
+    dataset: { analyticsPage: String(analyticsPage), askConsent: String(askConsent) },
     querySelector: (selector) => selector === '.consent-banner__error' ? error : buttons.denied,
     querySelectorAll: () => Object.values(buttons),
   };
@@ -61,6 +61,15 @@ test('Analytics and AdSense load only after acceptance, including on later visit
   const info = setup({ choice: 'granted', analyticsPage: false });
   assert.equal(info.scripts.length, 1);
   assert.match(info.scripts[0].src, /adsbygoogle\.js/);
+});
+
+test('with the banner turned off, the script neither asks nor injects duplicate tags', () => {
+  for (const options of [{ choice: 'granted' }, { choice: 'denied' }, { storageFails: true }]) {
+    const page = setup({ ...options, askConsent: false });
+    assert.equal(page.banner.hidden, true);
+    assert.equal(page.settings.hidden, true);
+    assert.equal(page.scripts.length, 0);
+  }
 });
 
 test('revoking consent stops both services by reloading, including across tabs', () => {

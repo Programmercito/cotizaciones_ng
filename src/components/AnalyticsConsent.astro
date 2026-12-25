@@ -1,8 +1,10 @@
 ---
+import { askConsent } from '../consent-config.js';
+
 const { analytics = false } = Astro.props;
 ---
 
-<aside id="analytics-consent" class="consent-banner" data-analytics-page={analytics} aria-labelledby="consent-title" hidden>
+<aside id="analytics-consent" class="consent-banner" data-analytics-page={analytics} data-ask-consent={String(askConsent)} aria-labelledby="consent-title" hidden>
   <div>
     <h2 id="consent-title">Preferencias de cookies</h2>
     <p>¿Aceptás que Google Analytics y AdSense usen cookies para estadísticas y publicidad? Si rechazás, no cargaremos estos servicios.</p>

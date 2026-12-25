@@ -128,17 +128,12 @@ test('all pages share the scroll-to-top button instead of an inline return-home 
   }
 });
 
-test('all pages expose preferences without loading Analytics or AdSense in HTML', () => {
-  const pages = ['/', '/usd', '/otros', '/calculadora', ...infoPages().map((page) => `/${page}`)];
+test('all pages load Analytics and AdSense once, directly from HTML', () => {
+  const pages = ['', ...sections, ...infoPages()];
   for (const page of pages) {
-    const html = page === '/' ? read('docs', 'index.html') : readInfo(page.slice(1));
-    assert.match(html, /id="analytics-consent"/, page);
-    assert.match(html, /class="consent-settings"/, page);
-    assert.doesNotMatch(html, /<script[^>]+src="https:\/\/www\.googletagmanager\.com\/gtag\/js/, page);
-    const scripts = [...html.matchAll(/<script\b([^>]*\bsrc="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^"]*"[^>]*)>/g)];
-    assert.equal(scripts.length, 1, page);
-    assert.match(scripts[0][1], /\btype="text\/plain"/, page);
-    assert.match(scripts[0][1], /\bdata-consent-adsense\b/, page);
+    const html = page ? readInfo(page) : read('docs', 'index.html');
+    assert.equal(html.match(/<script async src="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-[A-Z0-9]+"/g)?.length, 1, page || '/');
+    assert.equal(html.match(/<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-\d+"/g)?.length, 1, page || '/');
   }
 });
 
@@ -280,19 +275,14 @@ test('AdSense publisher matches ads.txt', () => {
     line.trim() === `google.com, ${publisher}, DIRECT, f08c47fec0942fa0`));
   for (const name of guideNames()) {
     const guide = readInfo(`guias/${name}`);
-    const scripts = [...guide.matchAll(/<script type="text\/plain" data-consent-adsense async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-(pub-\d+)" crossorigin="anonymous"><\/script>/g)];
+    const scripts = [...guide.matchAll(/<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-(pub-\d+)" crossorigin="anonymous"><\/script>/g)];
     assert.equal(scripts.length, 1, name);
     assert.equal(scripts[0][1], publisher, name);
   }
 });
 
-test('every published HTML page retains the gated AdSense loader and verification tag', () => {
-  const pages = infoPages();
-  const adSenseLoader = /<script type="text\/plain" data-consent-adsense async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-\d+"\s+crossorigin="anonymous"><\/script>/;
-
-  assert.match(read('docs', 'index.html'), adSenseLoader);
-  for (const page of pages) {
-    assert.match(readInfo(page), adSenseLoader, page);
+test('every published HTML page retains the AdSense verification tag', () => {
+  for (const page of infoPages()) {
     assert.match(readInfo(page), /<meta name="google-adsense-account" content="ca-pub-\d+">/, page);
   }
 });
