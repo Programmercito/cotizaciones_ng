@@ -2820,3 +2820,23 @@
     font-size: 1rem;
   }
 }
+
+// Prices scale with the card width so they never get clipped (e.g. landscape phones).
+.currency-card {
+  &__prices {
+    gap: 0.5rem;
+  }
+
+  &__price-block {
+    min-width: 0;
+  }
+
+  &__price-value {
+    font-size: min(2.9rem, 14cqw);
+  }
+
+  &--oficial &__price-value,
+  &--usdt &__price-value {
+    font-size: min(4.1rem, 14cqw);
+  }
+}
