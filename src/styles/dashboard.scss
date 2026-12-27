@@ -2832,11 +2832,11 @@
   }
 
   &__price-value {
-    font-size: min(2.9rem, 14cqw);
+    font-size: min(2.9rem, 11cqw);
   }
 
   &--oficial &__price-value,
   &--usdt &__price-value {
-    font-size: min(4.1rem, 14cqw);
+    font-size: min(4.1rem, 11cqw);
   }
 }
